@@ -4,7 +4,7 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 
 | # | Task | Branch | Needs | Status |
 | --- | --- | --- | --- | --- |
-| 01 | Project foundation | `chore/01-foundation` | – | To do |
+| 01 | Project foundation | `chore/01-foundation` | – | In progress |
 | 02 | Design system | `feat/02-design-system` | 01 | To do |
 | 03 | Auth and users | `feat/03-auth` | 01 | To do |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | To do |
