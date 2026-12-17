@@ -1,0 +1,104 @@
+# Architecture
+
+The rules the code must follow. If the code needs to differ, change this file in the same pull request.
+
+## Data
+
+| Table | Holds |
+| --- | --- |
+| `users` | Clerk token identifier, display name, email, `role` (`user` or `admin`), `trustedLender` |
+| `tools` | Owner, name, category, condition, description, `removedAt` |
+| `loans` | Tool, owner, borrower, start and end date, status. A borrow request is a loan in `pending` |
+| `automationEvents` | The ledger: unique key, type, loan, status, attempts, last error, timestamps |
+| `workflowErrors` | Failed n8n runs: workflow, node, execution id, message. No payloads |
+
+- A user row is created from the Clerk identity on first sign-in. Its role is always `user`.
+- The first admin is promoted with an internal mutation, run from the Convex CLI or dashboard.
+- Dates are `YYYY-MM-DD` strings. "Today" is computed on the server in `COMMUNITY_TIMEZONE`.
+- Removing a tool sets `removedAt`, so loan history survives.
+
+## Permissions
+
+| Action | Visitor | User | Admin |
+| --- | --- | --- | --- |
+| See available tools (name, category) | Yes | Yes | Yes |
+| See all tools with details | No | Yes | Yes |
+| Create a tool | No | Yes | Yes |
+| Edit a tool | No | Own | Own |
+| Remove a tool | No | Own | Any |
+| Request to borrow | No | Others' tools | Others' tools |
+| Cancel a pending request | No | Own | Own |
+| Approve, decline, mark returned | No | On own tools | On own tools |
+| View loans | No | As owner or borrower | All |
+| Set Trusted Lender | No | No | Yes |
+| See automation failures | No | No | Yes |
+
+## Loan states
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: borrower requests
+  pending --> approved: owner approves
+  pending --> declined: owner declines
+  pending --> cancelled: borrower cancels
+  approved --> returned: owner marks returned
+```
+
+- **Overdue is computed, never stored:** the loan is `approved` and its end date is before today.
+- A request needs `today <= start <= end` and covers at most 30 days.
+- Approval fails if the dates overlap another approved loan of the same tool, or if that tool has an overdue loan.
+- Approving a request declines pending requests that overlap it, in the same transaction. Each one produces its own event.
+- Removing a tool declines its pending requests. An approved loan continues until it is returned.
+- A tool is **available** when it is not removed, no approved loan covers today, and it has no overdue loan.
+
+## Convex and n8n
+
+### Signature
+
+Both directions sign the same way, each with its own secret.
+
+| Header | Value |
+| --- | --- |
+| `X-LendLoop-Timestamp` | Unix time in seconds |
+| `X-LendLoop-Signature` | Hex HMAC-SHA256 of `timestamp + "." + METHOD + "." + path + "." + rawBody` |
+
+The receiver checks the signature against the raw body, before parsing it, and rejects timestamps more than 5 minutes off. A failed check returns 401 with no detail. For the n8n webhook, `path` is the production path, `/webhook/<name>`.
+
+### Event payload
+
+```json
+{
+  "eventKey": "loan:<loanId>:approved",
+  "type": "loan.approved",
+  "recipient": { "name": "Ana", "email": "ana@example.com" },
+  "toolName": "Cordless drill",
+  "startDate": "2026-01-10",
+  "endDate": "2026-01-12"
+}
+```
+
+| Type | Recipient | Key |
+| --- | --- | --- |
+| `loan.requested`, `loan.cancelled` | Owner | `loan:<id>:<status>` |
+| `loan.approved`, `loan.declined`, `loan.returned` | Borrower | `loan:<id>:<status>` |
+| `loan.overdue` | Borrower | `loan:<id>:overdue:<YYYY-MM-DD>` |
+
+### HTTP endpoints
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /n8n/overdue` | Returns overdue loans with no completed reminder today, as event payloads |
+| `POST /n8n/events/claim` | Creates the event if it is missing and claims it. Returns `{ claimed, claimId }` |
+| `POST /n8n/events/complete` | Records `sent` or `failed` for a `claimId`. Repeating it changes nothing |
+| `POST /n8n/errors` | Records a failed workflow run, once per execution id |
+
+### Event status
+
+`queued` → `claimed` → `sent` or `failed`
+
+- **Convex to n8n:** the mutation saves the event and schedules delivery. Failed deliveries retry 5 times with growing delays, then become `failed`.
+- **n8n:** verify, claim, send, complete. It sends only when `claimed` is true.
+- A `failed` event can be claimed again.
+- A claim older than 15 minutes can be taken over, so a crash does not block the event forever.
+- **Known limit:** a crash between sending and completing can cause one duplicate email after that takeover. Closing that gap needs an email provider that accepts idempotency keys.
+- Failed events and workflow errors appear on the admin page. The loan page shows recent activity, such as "Reminder sent 2 days ago".
