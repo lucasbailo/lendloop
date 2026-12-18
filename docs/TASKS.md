@@ -4,8 +4,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 
 | # | Task | Branch | Needs | Status |
 | --- | --- | --- | --- | --- |
-| 01 | Project foundation | `chore/01-foundation` | – | In progress |
-| 02 | Design system | `feat/02-design-system` | 01 | To do |
+| 01 | Project foundation | `chore/01-foundation` | – | Done |
+| 02 | Design system | `feat/02-design-system` | 01 | In progress |
 | 03 | Auth and users | `feat/03-auth` | 01 | To do |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | To do |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | To do |
@@ -22,7 +22,7 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 - [x] Next.js App Router app runs with strict TypeScript, Tailwind, and ESLint
 - [x] Convex runs as a local deployment
 - [x] `npm run check` runs lint, type check, and unit tests
-- [ ] GitHub Actions runs `npm run check` and the build on every pull request
+- [x] GitHub Actions runs `npm run check` and the build on every pull request
 - [x] `.env.example` lists every variable in the README for `.env.local`, with no real values
 
 ## 02 Design system
