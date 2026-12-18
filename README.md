@@ -4,9 +4,20 @@
 
 LendLoop is a neighborhood tool-lending board. Neighbors list tools, request them for a date range, and approve or decline requests. n8n sends the notifications and overdue reminders.
 
-> **Status: planning.** The design is settled and the app is not built yet. Progress is tracked in [docs/TASKS.md](docs/TASKS.md). Setup steps below describe the target and are verified in task 10.
-
 Built for the [Fluence full-stack take-home](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165).
+
+![The public page: the tagline beside a live shadow board of tools ready to borrow](docs/screenshots/public-page.png)
+
+The board works like a workshop's shadow board: a tool that is in hangs as a solid silhouette, a tool that is out leaves only its painted outline, and an overdue one gets an orange tag.
+
+| | |
+| --- | --- |
+| ![The signed-in board in the dark theme, with available, on-loan, and overdue tools](docs/screenshots/board-dark.png) | ![Asking to borrow a ladder: days already lent are struck through, and a three-day range is picked](docs/screenshots/ask-to-borrow.png) |
+| **The board**, filtered by category in the URL | **Ask to borrow**: lent days are struck through |
+| ![Incoming requests with Approve, Decline, and Mark as returned](docs/screenshots/requests.png) | ![The admin page listing every loan, with overdue ones marked](docs/screenshots/admin-loans.png) |
+| **Requests**, each with its next action | **Admin**: every loan, listing, and notification |
+
+<img src="docs/screenshots/board-phone.png" alt="The board on a phone, two tools per row" width="260">
 
 ## What it does
 
@@ -154,6 +165,21 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 | n8n receives the recipient, tool name, and dates | It does not need the other person's email, the description, or the role |
 | Each direction has its own HMAC secret and a 5-minute timestamp window | One leaked secret does not open both directions, and old requests cannot be replayed |
 | n8n deletes old execution data | Execution logs contain email addresses |
+| n8n claims an event before sending, and Convex checks it is still true | A retry or a second delivery sends nothing, and a request cancelled before delivery is skipped |
+| Text from people refuses control characters, direction marks, and invisible spaces | Names cannot be disguised on the board or in emails |
+| Docker ports listen on this machine only | Mailpit shows every email, and a fresh n8n lets the first visitor create its owner account |
+| Secrets live in Convex environment variables and n8n credentials | The repository, the exported workflows, and the Git history contain none |
+
+## Tests
+
+| Command | What it covers |
+| --- | --- |
+| `npm run check` | Lint, type check, and unit tests: every Convex function's permissions and refusals (each refusal changes nothing), loan rules, the midnight edge in `COMMUNITY_TIMEZONE`, signatures, claims, delivery retries, and the UI's date and error wording. CI runs it with the build on every pull request. |
+| `npm run test:e2e` | Playwright against the running app: a visitor is sent to sign in, then an owner lists a tool, a borrower asks for it, the owner approves and marks it returned, and the borrower sees each step. Then axe checks every page for WCAG 2.1 AA, as a visitor, a neighbor, and an admin, in both themes. |
+
+`npm run test:e2e` needs `npx convex dev` running and Clerk keys in `.env.local` from a development instance. It creates three Clerk test users (`…+clerk_test@example.com`, which never receive email) and signs them in with sign-in tokens, Clerk's supported way past its bot protection.
+
+The n8n workflows were tested by hand against Mailpit: one email per event even when delivered twice, one reminder per loan a day, delivery after n8n was stopped and restarted, and failed sends reported to Convex. [n8n/README.md](n8n/README.md) describes each safeguard.
 
 ## What would change in production
 

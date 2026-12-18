@@ -18,7 +18,7 @@ The rules the code must follow. If the code needs to differ, change this file in
 - Dates are `YYYY-MM-DD` strings. "Today" is computed on the server in `COMMUNITY_TIMEZONE`.
 - Removing a tool sets `removedAt`, so loan history survives.
 - A tool's category is one of `power_tools`, `hand_tools`, `garden`, `ladders`, `cleaning`, `camping`, `party_kitchen`, or `other`, and each category has a silhouette. Its condition is one of `like_new`, `good`, `fair`, or `worn`. Both lists and their labels live in `convex/lib/catalog.ts`, which the UI imports too.
-- A tool's name is 1 to 60 characters and its description at most 500, after trimming. The server enforces both.
+- A tool's name is 1 to 60 characters and its description at most 500, after trimming. Neither may contain control characters, direction marks, or invisible spaces; only the description may contain line breaks. Display names from Clerk have those characters removed. The server enforces all of it (`convex/lib/text.ts`).
 
 ## Permissions
 
@@ -36,7 +36,7 @@ The rules the code must follow. If the code needs to differ, change this file in
 | Set Trusted Lender | No | No | Yes |
 | See automation failures | No | No | Yes |
 
-Every public function except the public tool list starts with `requireUser` or `requireAdmin` (`convex/lib/auth.ts`). Refusals are `ConvexError`s with a stable `code` from `convex/lib/errors.ts`, which the UI turns into plain words in `src/lib/errors.ts`:
+Every public function except the public tool list starts with `requireUser` or `requireAdmin` (`convex/lib/auth.ts`). Two more read the identity themselves, because they run before the user row exists: `users.store` creates it, and `users.me` returns the caller's own row or null. Refusals are `ConvexError`s with a stable `code` from `convex/lib/errors.ts`, which the UI turns into plain words in `src/lib/errors.ts`:
 
 | Code | Meaning |
 | --- | --- |
@@ -115,12 +115,13 @@ The receiver checks the signature against the raw body, before parsing it, and r
 
 ### Event status
 
-`queued` → `claimed` → `sent` or `failed`
+`queued` → `claimed` → `sent` or `failed`, or `skipped`
 
 - **Convex to n8n:** the mutation saves the event (`recordLoanEvent` in `convex/lib/events.ts`) and schedules delivery. Failed deliveries retry 5 times with growing delays, then become `failed`. The ledger row holds no names or emails; the payload is built when the event is delivered.
 - **n8n:** verify, claim, send, complete. It sends only when `claimed` is true.
 - A `failed` event can be claimed again.
-- A claim older than 15 minutes can be taken over, so a crash does not block the event forever.
+- A claim older than 15 minutes can be taken over, so a crash does not block the event forever. Every 10 minutes, `requeueStaleClaims` (`convex/crons.ts`) puts such events back in the queue, and admins can also send them again.
+- An email must still be true when it goes out. When n8n claims an event, Convex checks that the loan is still in the status the event reports, and that a reminder is for today and its loan is still overdue. Otherwise the event becomes `skipped`, and nothing is sent: a request cancelled before delivery produces only the cancellation email.
 - Each delivery attempt schedules a timeout check 60 seconds behind it. An attempt with no recorded result by then counts as failed, so a crashed action still leads to a retry. The retries wait 30 seconds, 2 minutes, 10 minutes, 30 minutes, and 2 hours.
 - With `N8N_WEBHOOK_URL` unset, delivery is off: events wait in the ledger as `queued`, and nothing is recorded as failed.
 - **Known limit:** a crash between sending and completing can cause one duplicate email after that takeover. Closing that gap needs an email provider that accepts idempotency keys.
