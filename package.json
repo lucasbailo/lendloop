@@ -12,13 +12,19 @@
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "convex": "^1.52.0",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -26,6 +32,7 @@
     "convex-test": "^0.0.76",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "shadcn": "^4.24.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
