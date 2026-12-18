@@ -55,11 +55,11 @@ Use the `lendloop-ui` skill.
 
 ## 05 Public page and tool board
 
-- [ ] Public page has the name, the tagline, the live tool list, and "Sign in to lend or borrow"
-- [ ] The board shows every tool with its status and filters by category, with the filter in the URL
-- [ ] "My listings" lets owners create, edit, and remove tools
-- [ ] Empty, loading, error, and no-results states are designed
-- [ ] All of it works by keyboard and at 390px
+- [x] Public page has the name, the tagline, the live tool list, and "Sign in to lend or borrow"
+- [x] The board shows every tool with its status and filters by category, with the filter in the URL
+- [x] "My listings" lets owners create, edit, and remove tools
+- [x] Empty, loading, error, and no-results states are designed
+- [x] All of it works by keyboard and at 390px
 
 ## 06 Loans backend
 

@@ -24,6 +24,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@clerk/testing": "^2.3.21",
     "@edge-runtime/vm": "^5.0.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
