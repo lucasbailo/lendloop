@@ -95,11 +95,11 @@ Use the `n8n-automation` skill.
 
 ## 09 Admin and automation activity
 
-- [ ] Admin page lists all loans and can remove any listing
-- [ ] Admins can set and unset Trusted Lender, and the badge appears on that lender's tools
-- [ ] Failed events and workflow errors are visible, and a failed event can be retried
-- [ ] Each loan shows its recent automation activity
-- [ ] A user who opens an admin URL or calls an admin function is refused
+- [x] Admin page lists all loans and can remove any listing
+- [x] Admins can set and unset Trusted Lender, and the badge appears on that lender's tools
+- [x] Failed events and workflow errors are visible, and a failed event can be retried
+- [x] Each loan shows its recent automation activity
+- [x] A user who opens an admin URL or calls an admin function is refused
 
 ## 10 Final quality and delivery
 
