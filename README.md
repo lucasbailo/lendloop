@@ -6,6 +6,13 @@ LendLoop is a neighborhood tool-lending board. Neighbors list tools, request the
 
 Built for the [Fluence full-stack take-home](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165).
 
+## Demo
+
+- **Try it:** [lendloop-zeta-six.vercel.app](https://lendloop-zeta-six.vercel.app). Sign up with any email to list tools and ask to borrow the demo neighbors' tools.
+- **Watch the notifications:** [2½-minute video](https://drive.google.com/file/d/1DXtQMIQQ1CLFD6724LjvBPclK4wVZycQ/view?usp=sharing), recorded locally. n8n emails each step to Mailpit, sends overdue reminders, and delivers a request made while n8n was down once it is back.
+
+> **Automations are off in the demo.** It runs on Vercel and Convex Cloud without n8n, so no emails go out. Every loan event is still saved in the ledger and waits there as "not sent yet", never as a failure. To see the notifications, watch the video or [run it locally](#run-it-locally).
+
 ![The public page: the tagline beside a live shadow board of tools ready to borrow](docs/screenshots/public-page.png)
 
 The board works like a workshop's shadow board: a tool that is in hangs as a solid silhouette, a tool that is out leaves only its painted outline, and an overdue one gets an orange tag.

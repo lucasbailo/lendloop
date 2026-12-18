@@ -114,7 +114,7 @@ Use the `n8n-automation` skill.
 
 The challenge does not ask for a deployment. This lets reviewers see the app without any setup.
 
-- [ ] The app runs on Vercel with a Convex Cloud deployment, a Clerk development instance, and demo data
-- [ ] Event delivery can be turned off by configuration, so the demo without n8n records no false failures
-- [ ] A 2 to 3 minute video shows the notifications and reminders running locally
-- [ ] README links the demo and the video, and says that automations are off in the demo
+- [x] The app runs on Vercel with a Convex Cloud deployment, a Clerk development instance, and demo data
+- [x] Event delivery can be turned off by configuration, so the demo without n8n records no false failures
+- [x] A 2 to 3 minute video shows the notifications and reminders running locally
+- [x] README links the demo and the video, and says that automations are off in the demo
