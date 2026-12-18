@@ -26,6 +26,9 @@ test.describe.serial("lending a tool between two neighbors", () => {
   test.afterAll(async () => {
     // Leave the board as it was.
     await owner.goto("/my-listings");
+    await owner.getByRole("heading", { name: "My listings" }).waitFor();
+    // Wait for the list itself, or the button would not be there yet.
+    await owner.getByRole("list", { name: "Your tools" }).or(owner.getByText("You haven't listed anything yet")).waitFor();
     const remove = owner.getByRole("button", { name: `Remove ${toolName}` });
     if (await remove.count()) {
       await remove.click();
