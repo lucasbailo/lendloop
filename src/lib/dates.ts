@@ -71,3 +71,45 @@ export function describeDue(endDate: string, today: string): string {
   const late = -days;
   return `${late} ${late === 1 ? "day" : "days"} overdue`;
 }
+
+/** A "YYYY-MM-DD" day as a local Date at midnight, for date pickers. */
+export function toLocalDate(date: string): Date {
+  const { year, month, day } = parse(date);
+  return new Date(year, month - 1, day);
+}
+
+/** A local Date as "YYYY-MM-DD", the format the server stores. */
+export function fromLocalDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Inclusive number of days from start to end. */
+export function lengthInDays(start: string, end: string): number {
+  return daysBetween(start, end) + 1;
+}
+
+/**
+ * When a loan matters next, in words: "Starts in 3 days", "Due tomorrow",
+ * "2 days overdue". Null for loans that are over.
+ */
+export function describeLoanTiming(
+  loan: { startDate: string; endDate: string; status: string },
+  today: string,
+): string | null {
+  if (loan.status === "pending") {
+    const days = daysBetween(today, loan.startDate);
+    if (days < 0) return "Start date has passed";
+    if (days === 0) return "Starts today";
+    if (days === 1) return "Starts tomorrow";
+    return `Starts in ${days} days`;
+  }
+  if (loan.status === "approved" || loan.status === "overdue") {
+    if (loan.startDate > today) {
+      const days = daysBetween(today, loan.startDate);
+      return days === 1 ? "Starts tomorrow" : `Starts in ${days} days`;
+    }
+    return describeDue(loan.endDate, today);
+  }
+  return null;
+}

@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { daysBetween, describeDue, formatDate, formatDateRange } from "./dates";
+import {
+  daysBetween,
+  describeDue,
+  describeLoanTiming,
+  formatDate,
+  formatDateRange,
+  fromLocalDate,
+  lengthInDays,
+  toLocalDate,
+} from "./dates";
 
 describe("formatDate", () => {
   test("shows month and day", () => {
@@ -55,5 +64,35 @@ describe("describeDue", () => {
     ["2026-01-08", "2 days overdue"],
   ])("end date %s reads %s", (endDate, expected) => {
     expect(describeDue(endDate, today)).toBe(expected);
+  });
+});
+
+describe("local date conversion", () => {
+  test("round-trips a calendar day without shifting it", () => {
+    expect(fromLocalDate(toLocalDate("2026-03-08"))).toBe("2026-03-08");
+    expect(toLocalDate("2026-01-10").getDate()).toBe(10);
+  });
+
+  test("lengthInDays counts both ends", () => {
+    expect(lengthInDays("2026-01-10", "2026-01-10")).toBe(1);
+    expect(lengthInDays("2026-01-30", "2026-02-02")).toBe(4);
+  });
+});
+
+describe("describeLoanTiming", () => {
+  const today = "2026-01-10";
+  const loan = (status: string, startDate: string, endDate: string) => ({ status, startDate, endDate });
+
+  test.each([
+    [loan("pending", "2026-01-13", "2026-01-14"), "Starts in 3 days"],
+    [loan("pending", "2026-01-10", "2026-01-11"), "Starts today"],
+    [loan("pending", "2026-01-09", "2026-01-11"), "Start date has passed"],
+    [loan("approved", "2026-01-11", "2026-01-12"), "Starts tomorrow"],
+    [loan("approved", "2026-01-08", "2026-01-11"), "Due tomorrow"],
+    [loan("overdue", "2026-01-05", "2026-01-08"), "2 days overdue"],
+    [loan("returned", "2026-01-05", "2026-01-08"), null],
+    [loan("declined", "2026-01-12", "2026-01-13"), null],
+  ])("%o reads %s", (input, expected) => {
+    expect(describeLoanTiming(input, today)).toBe(expected);
   });
 });
