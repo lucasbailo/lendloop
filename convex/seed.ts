@@ -104,3 +104,65 @@ export const demo = internalMutation({
     return { created: true, users: NEIGHBORS.length, tools: TOOLS.length, loans: loans.length };
   },
 });
+
+/**
+ * Gives a real account something to act on, so every request state can be
+ * tried without waiting days: two requests for a tool of theirs (one per
+ * neighbor, with overlapping dates), a loan of theirs in progress, and a tool
+ * they borrowed that is now overdue. Run seed:demo first, and sign in once.
+ *
+ *   npx convex run seed:forUser '{"email": "you@example.com"}'
+ *
+ * Like seed:demo, it writes no ledger events.
+ */
+export const forUser = internalMutation({
+  args: { email: v.string() },
+  returns: v.object({ tools: v.number(), loans: v.number() }),
+  handler: async (ctx, { email }) => {
+    // A real account, never one of the demo neighbors, who may share an email.
+    const user = (
+      await ctx.db
+        .query("users")
+        .withIndex("by_email", (q) => q.eq("email", email.trim().toLowerCase()))
+        .take(10)
+    ).find((u) => !u.tokenIdentifier.startsWith("seed|"));
+    if (user === undefined) throw new Error("No user with that email. Sign in once first.");
+
+    const neighbor = async (key: NeighborKey) => {
+      const found = await ctx.db
+        .query("users")
+        .withIndex("by_token", (q) => q.eq("tokenIdentifier", `seed|${key}`))
+        .unique();
+      if (found === null) throw new Error("Run seed:demo first.");
+      return found._id;
+    };
+    const [ana, bruno, diego] = await Promise.all([neighbor("ana"), neighbor("bruno"), neighbor("diego")]);
+
+    const ownTool = (name: string, category: Category, description: string) =>
+      ctx.db.insert("tools", { ownerId: user._id, name, category, condition: "good", description });
+    const lendable = await ownTool("Tile cutter", "hand_tools", "Manual, cuts up to 60 cm. Spare wheel in the box.");
+    const lent = await ownTool("Inflatable kayak", "camping", "Two seats, pump and paddles included.");
+    const borrowed = await ctx.db.insert("tools", {
+      ownerId: diego,
+      name: "Paint sprayer",
+      category: "power_tools",
+      condition: "fair",
+      description: "Clean the nozzle after use, please.",
+    });
+
+    const today = communityToday();
+    const loans = [
+      // Waiting for this user: two neighbors want the tile cutter on overlapping dates.
+      { toolId: lendable, ownerId: user._id, borrowerId: ana, start: 2, end: 4, status: "pending" },
+      { toolId: lendable, ownerId: user._id, borrowerId: bruno, start: 3, end: 5, status: "pending" },
+      // In progress: Bruno has this user's kayak until next week.
+      { toolId: lent, ownerId: user._id, borrowerId: bruno, start: -2, end: 5, status: "approved" },
+      // Overdue: this user should have returned Diego's paint sprayer yesterday.
+      { toolId: borrowed, ownerId: diego, borrowerId: user._id, start: -4, end: -1, status: "approved" },
+    ] as const;
+    for (const { start, end, ...loan } of loans) {
+      await ctx.db.insert("loans", { ...loan, startDate: addDays(today, start), endDate: addDays(today, end) });
+    }
+    return { tools: 3, loans: loans.length };
+  },
+});

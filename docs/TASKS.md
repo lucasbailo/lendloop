@@ -9,8 +9,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 03 | Auth and users | `feat/03-auth` | 01 | Done |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | Done |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | Done |
-| 06 | Loans backend | `feat/06-loans-backend` | 04 | In progress |
-| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | To do |
+| 06 | Loans backend | `feat/06-loans-backend` | 04 | Done |
+| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | In progress |
 | 08 | n8n integration | `feat/08-n8n` | 06 | To do |
 | 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | To do |
 | 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | To do |
@@ -72,11 +72,11 @@ Use the `lendloop-ui` skill.
 
 ## 07 Loans UI
 
-- [ ] The date picker blocks dates that are already taken
-- [ ] "My requests" and "Incoming requests" show status and the next possible action
-- [ ] Declining, cancelling, and returning ask for confirmation
-- [ ] A refusal from the server is explained in plain words
-- [ ] Overdue loans stand out without relying on color alone
+- [x] The date picker blocks dates that are already taken
+- [x] "My requests" and "Incoming requests" show status and the next possible action
+- [x] Declining, cancelling, and returning ask for confirmation
+- [x] A refusal from the server is explained in plain words
+- [x] Overdue loans stand out without relying on color alone
 
 ## 08 n8n integration
 

@@ -132,6 +132,52 @@
   color: var(--ll-on-board);
 }
 
+/* The date picker (react-day-picker), in LendLoop's tokens */
+/* .rdp-root.ll-calendar outranks .rdp-root in react-day-picker's stylesheet, which loads later. */
+.rdp-root.ll-calendar {
+  /* The dark board is too close to the dark ground, so dark mode marks the
+     range with the lighter focus green and dark text (about 9:1). */
+  --rdp-accent-color: light-dark(#24574a, #7cc4a8);
+  --rdp-accent-background-color: light-dark(
+    color-mix(in oklab, #24574a 16%, transparent),
+    color-mix(in oklab, #7cc4a8 24%, transparent)
+  );
+  --rdp-range_start-color: light-dark(#f4faf7, #111815);
+  --rdp-range_end-color: light-dark(#f4faf7, #111815);
+  --rdp-range_middle-color: var(--ll-ink);
+  --rdp-today-color: var(--ll-ink);
+  --rdp-day_button-border-radius: 6px;
+  --rdp-disabled-opacity: 0.45;
+  --rdp-nav_button-height: 2.75rem;
+  --rdp-nav_button-width: 2.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ll-ink);
+}
+.ll-calendar .rdp-chevron {
+  fill: var(--ll-ink);
+}
+.ll-calendar .rdp-month_caption {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+/* Today is underlined, so it does not depend on color. */
+.ll-calendar .rdp-today:not(.rdp-selected) .rdp-day_button {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Days already lent are struck through as well as dimmed. */
+.ll-calendar .ll-taken .rdp-day_button {
+  text-decoration: line-through;
+}
+.ll-calendar .rdp-day_button:focus-visible,
+.ll-calendar .rdp-button_previous:focus-visible,
+.ll-calendar .rdp-button_next:focus-visible {
+  outline: 3px solid var(--ll-focus);
+  outline-offset: 1px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

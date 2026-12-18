@@ -5,7 +5,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
  * src/app/(app)/. This only spares visitors a page they cannot use: Convex
  * checks the session again in every function.
  */
-const SIGNED_IN_PATHS = ["/board", "/my-listings"];
+const SIGNED_IN_PATHS = ["/board", "/my-listings", "/requests"];
 
 function needsSession(pathname: string) {
   return SIGNED_IN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

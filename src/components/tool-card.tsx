@@ -18,7 +18,12 @@ type ToolCardProps = {
   trustedLender?: boolean;
   /** Makes the whole tile a link. */
   href?: string;
+  /** Makes the whole tile a button, such as one that opens "Ask to borrow". */
+  onSelect?: () => void;
 };
+
+// Stretches the tile's link or button over the whole tile.
+const STRETCHED = "text-left outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4";
 
 function statusText({ status, returnDate, today }: ToolCardProps): string {
   if (status === "available") return "Available";
@@ -33,13 +38,13 @@ function statusText({ status, returnDate, today }: ToolCardProps): string {
  * loan, only the painted outline remains; overdue adds an orange tag.
  */
 export function ToolCard(props: ToolCardProps) {
-  const { name, category, status, ownerName, trustedLender, href } = props;
+  const { name, category, status, ownerName, trustedLender, href, onSelect } = props;
   const hung = status === "available";
 
   return (
     <article
       data-status={status}
-      className="group relative flex h-full flex-col gap-1 outline-offset-4 outline-focus-on-board has-[a:focus-visible]:outline-3"
+      className="group relative flex h-full flex-col gap-1 outline-offset-4 outline-focus-on-board has-[a:focus-visible]:outline-3 has-[button:focus-visible]:outline-3"
     >
       <div className="flex aspect-square items-center justify-center">
         <div className="relative size-[72%]">
@@ -74,12 +79,13 @@ export function ToolCard(props: ToolCardProps) {
 
       <h3 className="font-heading text-lg leading-tight font-semibold break-words text-on-board">
         {href ? (
-          <Link
-            href={href}
-            className="outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4"
-          >
+          <Link href={href} className={STRETCHED}>
             {name}
           </Link>
+        ) : onSelect ? (
+          <button type="button" onClick={onSelect} className={cn(STRETCHED, "cursor-pointer")}>
+            {name}
+          </button>
         ) : (
           name
         )}

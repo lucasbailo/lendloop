@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/board", label: "Board" },
   { href: "/my-listings", label: "My listings" },
+  { href: "/requests", label: "Requests" },
 ] as const;
 
 /** The bar on every page: name, navigation, theme choice, and the session. */
