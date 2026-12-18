@@ -259,3 +259,13 @@ export const retryEvent = mutation({
     return null;
   },
 });
+
+/** Whether this deployment sends notifications, so the admin page can say so. */
+export const deliveryStatus = query({
+  args: {},
+  returns: v.object({ enabled: v.boolean() }),
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    return { enabled: deliveryEnabled() };
+  },
+});

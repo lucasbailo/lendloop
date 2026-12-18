@@ -219,3 +219,13 @@ describe("admin.retryEvent", () => {
     expect(await snapshot(w)).toEqual(before);
   });
 });
+
+describe("admin.deliveryStatus", () => {
+  test("says whether notifications are on, to admins only", async () => {
+    const w = await world();
+    expect(await w.admin.as.query(api.admin.deliveryStatus, {})).toEqual({ enabled: true });
+    vi.stubEnv("N8N_WEBHOOK_URL", "");
+    expect(await w.admin.as.query(api.admin.deliveryStatus, {})).toEqual({ enabled: false });
+    await expectCode(w.owner.as.query(api.admin.deliveryStatus, {}), "FORBIDDEN");
+  });
+});
