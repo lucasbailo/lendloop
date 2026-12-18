@@ -56,7 +56,13 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
    cp .env.docker.example .env.docker
    ```
 
-2. In Clerk, create an application, turn on its Convex integration, and copy the keys into `.env.local`.
+2. In Clerk, create an application and copy its keys into `.env.local`. Then:
+   - Turn on the [Convex integration](https://dashboard.clerk.com/apps/setup/convex) and copy the Frontend API URL. It is `CLERK_JWT_ISSUER_DOMAIN` below.
+   - Under **Sessions > Customize session token**, add the claims LendLoop reads:
+
+     ```json
+     { "name": "{{user.full_name}}", "email": "{{user.primary_email_address}}" }
+     ```
 3. Start Convex and choose a **local** deployment. n8n runs on your machine, so a cloud deployment could not reach it without a tunnel.
 
    ```bash
@@ -77,6 +83,12 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
    npm run dev
    ```
 
+8. Sign in once, then make yourself an admin.
+
+   ```bash
+   npx convex run users:promoteToAdmin '{"email": "you@example.com"}'
+   ```
+
 | Service | URL |
 | --- | --- |
 | App | http://localhost:3000 |
@@ -92,6 +104,7 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 | `NEXT_PUBLIC_CONVEX_URL` | `.env.local` | No | Convex client URL, written by `convex dev` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `.env.local` | No | Clerk browser key |
 | `CLERK_SECRET_KEY` | `.env.local` | Yes | Clerk server key |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `.env.local` | No | LendLoop's own sign-in and sign-up pages, `/sign-in` and `/sign-up` |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | No | Lets Convex verify Clerk tokens |
 | `N8N_WEBHOOK_URL` | Convex | No | Where Convex sends events |
 | `CONVEX_TO_N8N_SECRET` | Convex, n8n credential | Yes | Signs events sent to n8n |

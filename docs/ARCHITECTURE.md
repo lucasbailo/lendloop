@@ -12,8 +12,9 @@ The rules the code must follow. If the code needs to differ, change this file in
 | `automationEvents` | The ledger: unique key, type, loan, status, attempts, last error, timestamps |
 | `workflowErrors` | Failed n8n runs: workflow, node, execution id, message. No payloads |
 
-- A user row is created from the Clerk identity on first sign-in. Its role is always `user`.
-- The first admin is promoted with an internal mutation, run from the Convex CLI or dashboard.
+- A user row is created from the Clerk identity on first sign-in, by `users.store`. Calling it again creates nothing new; it updates the name and email if they changed in Clerk. Its role is always `user`.
+- The Clerk session token must carry `email` and `name` claims. Without `email`, `users.store` refuses with `MISSING_CLAIM`. Without `name`, the display name falls back to the part of the email before "@".
+- The first admin is promoted with an internal mutation, run from the Convex CLI or dashboard: `npx convex run users:promoteToAdmin '{"email": "you@example.com"}'`.
 - Dates are `YYYY-MM-DD` strings. "Today" is computed on the server in `COMMUNITY_TIMEZONE`.
 - Removing a tool sets `removedAt`, so loan history survives.
 - A tool's category is one of `power_tools`, `hand_tools`, `garden`, `ladders`, `cleaning`, `camping`, `party_kitchen`, or `other`. The list and its labels live in `src/lib/categories.ts`, and each category has a silhouette.
@@ -33,6 +34,16 @@ The rules the code must follow. If the code needs to differ, change this file in
 | View loans | No | As owner or borrower | All |
 | Set Trusted Lender | No | No | Yes |
 | See automation failures | No | No | Yes |
+
+Every public function except the public tool list starts with `requireUser` or `requireAdmin` (`convex/lib/auth.ts`). Refusals are `ConvexError`s with a stable `code` from `convex/lib/errors.ts`, which the UI turns into plain words in `src/lib/errors.ts`:
+
+| Code | Meaning |
+| --- | --- |
+| `UNAUTHENTICATED` | No valid session |
+| `USER_NOT_STORED` | Signed in, but `users.store` has not run yet |
+| `MISSING_CLAIM` | The session token lacks a claim LendLoop needs |
+| `FORBIDDEN` | Signed in, but not allowed |
+| `NOT_FOUND` | Missing, or hidden from this caller |
 
 ## Loan states
 
