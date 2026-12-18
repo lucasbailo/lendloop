@@ -63,12 +63,12 @@ Use the `lendloop-ui` skill.
 
 ## 06 Loans backend
 
-- [ ] Request, cancel, approve, decline, and return follow the state diagram
-- [ ] Every invalid transition has a test that expects a refusal
-- [ ] Overlap, overdue, and automatic decline rules are tested
-- [ ] Two approvals of overlapping requests cannot both succeed
-- [ ] Date tests cover the edge of midnight in `COMMUNITY_TIMEZONE`
-- [ ] Each status change saves its event in the same transaction
+- [x] Request, cancel, approve, decline, and return follow the state diagram
+- [x] Every invalid transition has a test that expects a refusal
+- [x] Overlap, overdue, and automatic decline rules are tested
+- [x] Two approvals of overlapping requests cannot both succeed
+- [x] Date tests cover the edge of midnight in `COMMUNITY_TIMEZONE`
+- [x] Each status change saves its event in the same transaction
 
 ## 07 Loans UI
 

@@ -45,6 +45,11 @@ Every public function except the public tool list starts with `requireUser` or `
 | `MISSING_CLAIM` | The session token lacks a claim LendLoop needs |
 | `FORBIDDEN` | Signed in, but not allowed |
 | `NOT_FOUND` | Missing, or hidden from this caller |
+| `INVALID_INPUT` | An argument broke a rule; `field` names it |
+| `INVALID_STATE` | The loan is not in the status the action needs, usually because someone acted first |
+| `DATES_UNAVAILABLE` | The dates overlap an approved loan of the same tool |
+| `TOOL_OVERDUE` | The tool has an overdue loan, so no new loan can be approved |
+| `REQUEST_EXPIRED` | The request's start date has passed |
 
 ## Loan states
 
@@ -58,8 +63,10 @@ stateDiagram-v2
 ```
 
 - **Overdue is computed, never stored:** the loan is `approved` and its end date is before today.
-- A request needs `today <= start <= end` and covers at most 30 days.
-- Approval fails if the dates overlap another approved loan of the same tool, or if that tool has an overdue loan.
+- A request needs `today <= start <= end` and covers at most 30 days. It fails if its dates overlap an approved loan of the same tool, because it could never be approved.
+- Approval fails if the dates overlap another approved loan of the same tool, if that tool has an overdue loan, or if the request's start date has passed.
+- Only the borrower cancels, and only the owner approves, declines, or marks returned. Admins follow the same rule for loans that are not theirs. Anyone outside the loan gets `NOT_FOUND`.
+- The rules are plain functions in `convex/lib/loanRules.ts`, and the transitions are in its `TRANSITIONS` table.
 - Approving a request declines pending requests that overlap it, in the same transaction. Each one produces its own event.
 - Removing a tool declines its pending requests. An approved loan continues until it is returned.
 - A tool is **available** when it is not removed, no approved loan covers today, and it has no overdue loan. `toolStatus` in `convex/lib/availability.ts` applies this rule; a pending request does not change it.
@@ -110,7 +117,7 @@ The receiver checks the signature against the raw body, before parsing it, and r
 
 `queued` → `claimed` → `sent` or `failed`
 
-- **Convex to n8n:** the mutation saves the event and schedules delivery. Failed deliveries retry 5 times with growing delays, then become `failed`.
+- **Convex to n8n:** the mutation saves the event (`recordLoanEvent` in `convex/lib/events.ts`) and schedules delivery. Failed deliveries retry 5 times with growing delays, then become `failed`. The ledger row holds no names or emails; the payload is built when the event is delivered.
 - **n8n:** verify, claim, send, complete. It sends only when `claimed` is true.
 - A `failed` event can be claimed again.
 - A claim older than 15 minutes can be taken over, so a crash does not block the event forever.
