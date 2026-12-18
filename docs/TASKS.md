@@ -10,8 +10,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | Done |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | Done |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | Done |
-| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | In progress |
-| 08 | n8n integration | `feat/08-n8n` | 06 | To do |
+| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | Done |
+| 08 | n8n integration | `feat/08-n8n` | 06 | In progress |
 | 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | To do |
 | 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | To do |
 | 11 | Public demo (optional) | `chore/11-demo` | 10 | To do |
