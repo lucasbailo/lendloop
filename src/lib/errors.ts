@@ -17,6 +17,7 @@ const MESSAGES: Record<ErrorCode, string> = {
     "This tool is still out on an overdue loan. Mark that loan as returned before approving new requests.",
   REQUEST_EXPIRED:
     "This request's start date has passed. Decline it, and your neighbor can ask again for new dates.",
+  DELIVERY_OFF: "Notifications are turned off on this server, so there is nothing to retry. Set N8N_WEBHOOK_URL to turn them on.",
 };
 
 /** Codes whose server message is already plain words for this situation. */

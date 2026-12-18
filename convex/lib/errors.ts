@@ -26,7 +26,9 @@ export type ErrorCode =
   // The tool has an overdue loan, so no new loan can be approved.
   | "TOOL_OVERDUE"
   // The request's start date has passed, so it can no longer be approved.
-  | "REQUEST_EXPIRED";
+  | "REQUEST_EXPIRED"
+  // Notification delivery is turned off (N8N_WEBHOOK_URL unset), so a retry would do nothing.
+  | "DELIVERY_OFF";
 
 export type ErrorData = { code: ErrorCode; message: string; field?: string };
 
