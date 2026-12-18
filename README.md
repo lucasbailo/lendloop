@@ -87,6 +87,8 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 
 | Variable | Where it is set | Secret | Purpose |
 | --- | --- | --- | --- |
+| `CONVEX_DEPLOYMENT` | `.env.local` | No | Selects the Convex deployment, written by `convex dev` |
+| `NEXT_PUBLIC_CONVEX_SITE_URL` | `.env.local` | No | Convex HTTP endpoints URL, written by `convex dev` |
 | `NEXT_PUBLIC_CONVEX_URL` | `.env.local` | No | Convex client URL, written by `convex dev` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `.env.local` | No | Clerk browser key |
 | `CLERK_SECRET_KEY` | `.env.local` | Yes | Clerk server key |
