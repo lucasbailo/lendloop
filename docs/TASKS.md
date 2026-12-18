@@ -5,8 +5,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | # | Task | Branch | Needs | Status |
 | --- | --- | --- | --- | --- |
 | 01 | Project foundation | `chore/01-foundation` | – | Done |
-| 02 | Design system | `feat/02-design-system` | 01 | In progress |
-| 03 | Auth and users | `feat/03-auth` | 01 | To do |
+| 02 | Design system | `feat/02-design-system` | 01 | Done |
+| 03 | Auth and users | `feat/03-auth` | 01 | In progress |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | To do |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | To do |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | To do |
