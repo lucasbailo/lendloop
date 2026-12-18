@@ -17,7 +17,8 @@ The rules the code must follow. If the code needs to differ, change this file in
 - The first admin is promoted with an internal mutation, run from the Convex CLI or dashboard: `npx convex run users:promoteToAdmin '{"email": "you@example.com"}'`.
 - Dates are `YYYY-MM-DD` strings. "Today" is computed on the server in `COMMUNITY_TIMEZONE`.
 - Removing a tool sets `removedAt`, so loan history survives.
-- A tool's category is one of `power_tools`, `hand_tools`, `garden`, `ladders`, `cleaning`, `camping`, `party_kitchen`, or `other`. The list and its labels live in `src/lib/categories.ts`, and each category has a silhouette.
+- A tool's category is one of `power_tools`, `hand_tools`, `garden`, `ladders`, `cleaning`, `camping`, `party_kitchen`, or `other`, and each category has a silhouette. Its condition is one of `like_new`, `good`, `fair`, or `worn`. Both lists and their labels live in `convex/lib/catalog.ts`, which the UI imports too.
+- A tool's name is 1 to 60 characters and its description at most 500, after trimming. The server enforces both.
 
 ## Permissions
 
@@ -61,7 +62,8 @@ stateDiagram-v2
 - Approval fails if the dates overlap another approved loan of the same tool, or if that tool has an overdue loan.
 - Approving a request declines pending requests that overlap it, in the same transaction. Each one produces its own event.
 - Removing a tool declines its pending requests. An approved loan continues until it is returned.
-- A tool is **available** when it is not removed, no approved loan covers today, and it has no overdue loan.
+- A tool is **available** when it is not removed, no approved loan covers today, and it has no overdue loan. `toolStatus` in `convex/lib/availability.ts` applies this rule; a pending request does not change it.
+- Queries that depend on today take the client's day as an argument only so their cached result refreshes when the date changes. The rules always use the server's today.
 
 ## Convex and n8n
 

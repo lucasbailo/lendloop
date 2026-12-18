@@ -9,7 +9,14 @@
  */
 
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_availability from "../lib/availability.js";
+import type * as lib_catalog from "../lib/catalog.js";
+import type * as lib_community from "../lib/community.js";
 import type * as lib_errors from "../lib/errors.js";
+import type * as lib_text from "../lib/text.js";
+import type * as lib_today from "../lib/today.js";
+import type * as seed from "../seed.js";
+import type * as tools from "../tools.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,7 +27,14 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "lib/auth": typeof lib_auth;
+  "lib/availability": typeof lib_availability;
+  "lib/catalog": typeof lib_catalog;
+  "lib/community": typeof lib_community;
   "lib/errors": typeof lib_errors;
+  "lib/text": typeof lib_text;
+  "lib/today": typeof lib_today;
+  seed: typeof seed;
+  tools: typeof tools;
   users: typeof users;
 }>;
 

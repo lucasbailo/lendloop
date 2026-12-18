@@ -6,8 +6,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | --- | --- | --- | --- | --- |
 | 01 | Project foundation | `chore/01-foundation` | – | Done |
 | 02 | Design system | `feat/02-design-system` | 01 | Done |
-| 03 | Auth and users | `feat/03-auth` | 01 | In progress |
-| 04 | Tools backend | `feat/04-tools-backend` | 03 | To do |
+| 03 | Auth and users | `feat/03-auth` | 01 | Done |
+| 04 | Tools backend | `feat/04-tools-backend` | 03 | In progress |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | To do |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | To do |
 | 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | To do |
@@ -47,11 +47,11 @@ Use the `lendloop-ui` skill.
 
 ## 04 Tools backend
 
-- [ ] Create, edit, and remove follow the permission table
-- [ ] The public query returns only name and category, and a test asserts the exact keys
-- [ ] The signed-in query returns availability and filters by category
-- [ ] Every "No" and "Own" in the permission table for tools has a test that expects a refusal
-- [ ] A seed command creates believable demo data
+- [x] Create, edit, and remove follow the permission table
+- [x] The public query returns only name and category, and a test asserts the exact keys
+- [x] The signed-in query returns availability and filters by category
+- [x] Every "No" and "Own" in the permission table for tools has a test that expects a refusal
+- [x] A seed command creates believable demo data
 
 ## 05 Public page and tool board
 

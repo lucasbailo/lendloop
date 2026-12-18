@@ -15,8 +15,13 @@ export type ErrorCode =
   // Signed in, but not allowed.
   | "FORBIDDEN"
   // Missing, or hidden from this caller.
-  | "NOT_FOUND";
+  | "NOT_FOUND"
+  // An argument broke a rule, such as an empty name. `field` names it.
+  | "INVALID_INPUT";
 
-export function fail(code: ErrorCode, message?: string): never {
-  throw new ConvexError({ code, message: message ?? code });
+export type ErrorData = { code: ErrorCode; message: string; field?: string };
+
+export function fail(code: ErrorCode, message?: string, extra?: { field?: string }): never {
+  const data: ErrorData = { code, message: message ?? code, ...extra };
+  throw new ConvexError(data);
 }
