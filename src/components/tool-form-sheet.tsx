@@ -61,7 +61,7 @@ export function ToolFormSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         {/* Remounts per tool, so the fields start from that tool's values. */}
         {open ? (
           <ToolForm key={tool?._id ?? "new"} tool={tool} onDone={(name, action) => {

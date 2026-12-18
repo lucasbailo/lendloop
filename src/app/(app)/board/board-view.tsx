@@ -4,15 +4,18 @@ import { usePaginatedQuery } from "convex/react";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import { Board, EmptyBoard } from "@/components/board";
 import { CategoryFilter } from "@/components/category-filter";
 import { EmptyState } from "@/components/empty-state";
+import { RequestSheet, type BoardTool } from "@/components/request-sheet";
 import { BoardSkeleton } from "@/components/skeletons";
 import { ToolCard } from "@/components/tool-card";
 import { ToolSilhouette } from "@/components/tool-silhouette";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { categoryLabel, isCategory } from "@/lib/categories";
+import { formatDateRange } from "@/lib/dates";
 import { useClientDay } from "@/lib/use-client-day";
 
 const PAGE_SIZE = 20;
@@ -27,11 +30,24 @@ export function BoardView() {
     day ? { day, category } : "skip",
     { initialNumItems: PAGE_SIZE },
   );
+  const [asking, setAsking] = useState<BoardTool | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
 
   return (
     <>
       <div className="mx-auto w-full max-w-7xl px-4 pb-6 sm:px-6">
         <CategoryFilter current={category} />
+        {/* Confirms a request where the person is looking, and says what happens next. */}
+        <div role="status" className="empty:hidden mt-4">
+          {sent ? (
+            <p className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+              <span>{sent}</span>
+              <Link href="/requests?view=mine" className={buttonVariants({ variant: "outline" })}>
+                See my requests
+              </Link>
+            </p>
+          ) : null}
+        </div>
       </div>
 
       {status === "LoadingFirstPage" ? (
@@ -78,6 +94,9 @@ export function BoardView() {
                 today={day ?? undefined}
                 ownerName={tool.isOwn ? "You" : tool.owner.displayName}
                 trustedLender={tool.owner.trustedLender}
+                // Your own tools open in My listings; anyone else's opens "Ask to borrow".
+                href={tool.isOwn ? "/my-listings" : undefined}
+                onSelect={tool.isOwn ? undefined : () => setAsking(tool)}
               />
             ))}
           </Board>
@@ -94,6 +113,15 @@ export function BoardView() {
           ) : null}
         </div>
       )}
+      <RequestSheet
+        tool={asking}
+        onOpenChange={(open) => !open && setAsking(null)}
+        onRequested={(tool, range) =>
+          setSent(
+            `Request sent. ${tool.owner.displayName} will see you asked for ${tool.name}, ${formatDateRange(range.startDate, range.endDate)}.`,
+          )
+        }
+      />
     </>
   );
 }
