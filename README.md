@@ -89,6 +89,12 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
    npx convex run users:promoteToAdmin '{"email": "you@example.com"}'
    ```
 
+9. Optionally, fill the board with demo neighbors, tools, and loans. Running it again changes nothing.
+
+   ```bash
+   npx convex run seed:demo
+   ```
+
 | Service | URL |
 | --- | --- |
 | App | http://localhost:3000 |

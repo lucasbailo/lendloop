@@ -47,11 +47,11 @@ Use the `lendloop-ui` skill.
 
 ## 04 Tools backend
 
-- [ ] Create, edit, and remove follow the permission table
-- [ ] The public query returns only name and category, and a test asserts the exact keys
-- [ ] The signed-in query returns availability and filters by category
-- [ ] Every "No" and "Own" in the permission table for tools has a test that expects a refusal
-- [ ] A seed command creates believable demo data
+- [x] Create, edit, and remove follow the permission table
+- [x] The public query returns only name and category, and a test asserts the exact keys
+- [x] The signed-in query returns availability and filters by category
+- [x] Every "No" and "Own" in the permission table for tools has a test that expects a refusal
+- [x] A seed command creates believable demo data
 
 ## 05 Public page and tool board
 
