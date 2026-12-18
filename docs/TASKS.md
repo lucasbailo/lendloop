@@ -5,8 +5,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | # | Task | Branch | Needs | Status |
 | --- | --- | --- | --- | --- |
 | 01 | Project foundation | `chore/01-foundation` | – | Done |
-| 02 | Design system | `feat/02-design-system` | 01 | In progress |
-| 03 | Auth and users | `feat/03-auth` | 01 | To do |
+| 02 | Design system | `feat/02-design-system` | 01 | Done |
+| 03 | Auth and users | `feat/03-auth` | 01 | In progress |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | To do |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | To do |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | To do |
@@ -38,12 +38,12 @@ Use the `lendloop-ui` skill.
 
 ## 03 Auth and users
 
-- [ ] Clerk sign-in, sign-up, and sign-out work
-- [ ] Convex verifies Clerk tokens
-- [ ] First sign-in creates one `users` row, even when called twice
-- [ ] `requireUser` and `requireAdmin` helpers exist and are tested
-- [ ] Signed-in routes redirect visitors to sign-in
-- [ ] An internal mutation promotes the first admin
+- [x] Clerk sign-in, sign-up, and sign-out work
+- [x] Convex verifies Clerk tokens
+- [x] First sign-in creates one `users` row, even when called twice
+- [x] `requireUser` and `requireAdmin` helpers exist and are tested
+- [x] Signed-in routes redirect visitors to sign-in
+- [x] An internal mutation promotes the first admin
 
 ## 04 Tools backend
 

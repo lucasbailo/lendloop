@@ -20,3 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          # The build never connects to Convex; it only needs a well-formed URL.
+          NEXT_PUBLIC_CONVEX_URL: https://placeholder.convex.cloud
