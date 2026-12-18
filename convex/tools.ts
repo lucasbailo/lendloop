@@ -94,7 +94,7 @@ async function toBoardTools(
 function cleanToolFields(args: { name: string; description: string }) {
   return {
     name: cleanText(args.name, { field: "name", min: 1, max: NAME_MAX }),
-    description: cleanText(args.description, { field: "description", max: DESCRIPTION_MAX }),
+    description: cleanText(args.description, { field: "description", max: DESCRIPTION_MAX, multiline: true }),
   };
 }
 

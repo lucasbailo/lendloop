@@ -4,6 +4,7 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { getCurrentUser } from "./lib/auth";
 import { fail } from "./lib/errors";
+import { stripDisguising } from "./lib/text";
 import { role } from "./schema";
 
 const DISPLAY_NAME_MAX = 60;
@@ -30,7 +31,7 @@ function toCurrentUser(user: Doc<"users">) {
 /** The name neighbors see: the token's name, or the part of the email before "@". */
 export function displayNameFrom(identity: Pick<UserIdentity, "name" | "givenName" | "nickname">, email: string) {
   const candidates = [identity.name, identity.givenName, identity.nickname, email.split("@")[0]];
-  const name = candidates.map((c) => c?.trim()).find((c) => c) ?? "Neighbor";
+  const name = candidates.map((c) => (c ? stripDisguising(c).trim() : c)).find((c) => c) ?? "Neighbor";
   return name.slice(0, DISPLAY_NAME_MAX);
 }
 
