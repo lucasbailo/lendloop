@@ -67,7 +67,8 @@ export default defineSchema({
   })
     .index("by_tool_status", ["toolId", "status"])
     .index("by_borrower", ["borrowerId"])
-    .index("by_owner", ["ownerId"]),
+    .index("by_owner", ["ownerId"])
+    .index("by_status_end", ["status", "endDate"]),
 
   /**
    * The ledger: one row per notification n8n must send. Saved in the same
@@ -85,9 +86,20 @@ export default defineSchema({
     lastError: v.optional(v.string()),
     claimId: v.optional(v.string()),
     claimedAt: v.optional(v.number()),
+    // The delivery attempt in flight, cleared when its result is recorded.
+    pendingAttempt: v.optional(v.number()),
     updatedAt: v.number(),
   })
     .index("by_key", ["key"])
+    .index("by_claim", ["claimId"])
     .index("by_status", ["status"])
     .index("by_loan", ["loanId"]),
+
+  /** Failed n8n runs, reported by the error workflow. No payloads. */
+  workflowErrors: defineTable({
+    workflow: v.string(),
+    node: v.optional(v.string()),
+    executionId: v.string(),
+    message: v.string(),
+  }).index("by_execution", ["executionId"]),
 });
