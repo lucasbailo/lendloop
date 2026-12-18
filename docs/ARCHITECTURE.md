@@ -16,6 +16,7 @@ The rules the code must follow. If the code needs to differ, change this file in
 - The first admin is promoted with an internal mutation, run from the Convex CLI or dashboard.
 - Dates are `YYYY-MM-DD` strings. "Today" is computed on the server in `COMMUNITY_TIMEZONE`.
 - Removing a tool sets `removedAt`, so loan history survives.
+- A tool's category is one of `power_tools`, `hand_tools`, `garden`, `ladders`, `cleaning`, `camping`, `party_kitchen`, or `other`. The list and its labels live in `src/lib/categories.ts`, and each category has a silhouette.
 
 ## Permissions
 

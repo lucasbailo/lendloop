@@ -29,12 +29,12 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 
 Use the `lendloop-ui` skill.
 
-- [ ] Color, type, spacing, and radius tokens work in light and dark themes
-- [ ] shadcn/ui components use those tokens
-- [ ] One silhouette exists per category, in hung and outline versions
-- [ ] `ToolCard`, `StatusBadge`, `EmptyState`, and loading skeletons exist
-- [ ] A development-only `/styleguide` page shows every component and state
-- [ ] Screenshots at 390px and 1280px have been reviewed in both themes
+- [x] Color, type, spacing, and radius tokens work in light and dark themes
+- [x] shadcn/ui components use those tokens
+- [x] One silhouette exists per category, in hung and outline versions
+- [x] `ToolCard`, `StatusBadge`, `EmptyState`, and loading skeletons exist
+- [x] A development-only `/styleguide` page shows every component and state
+- [x] Screenshots at 390px and 1280px have been reviewed in both themes
 
 ## 03 Auth and users
 
