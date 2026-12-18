@@ -103,12 +103,12 @@ Use the `n8n-automation` skill.
 
 ## 10 Final quality and delivery
 
-- [ ] Playwright covers sign-in, listing, requesting, approving, and returning with two users
-- [ ] Automated accessibility checks pass on every page
-- [ ] Security review is done and its findings are resolved
-- [ ] The README setup works from a fresh clone, with no step from memory
-- [ ] README has screenshots, and its status note is removed
-- [ ] The Git history and the exported workflows contain no secrets
+- [x] Playwright covers sign-in, listing, requesting, approving, and returning with two users
+- [x] Automated accessibility checks pass on every page
+- [x] Security review is done and its findings are resolved
+- [x] The README setup works from a fresh clone, with no step from memory
+- [x] README has screenshots, and its status note is removed
+- [x] The Git history and the exported workflows contain no secrets
 
 ## 11 Public demo (optional)
 
