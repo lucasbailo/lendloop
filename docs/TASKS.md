@@ -14,7 +14,7 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 08 | n8n integration | `feat/08-n8n` | 06 | Done |
 | 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | Done |
 | 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | Done |
-| 11 | Public demo (optional) | `chore/11-demo` | 10 | In progress |
+| 11 | Public demo (optional) | `chore/11-demo` | 10 | Done |
 
 ## 01 Project foundation
 
