@@ -48,7 +48,7 @@ Permissions, loan states, and the Convex–n8n contract are in [docs/ARCHITECTUR
 
 You need Node.js 22 or later, Docker, and a free Clerk account.
 
-1. Install the dependencies and create the env files.
+1. Install the dependencies and create the env files. In `.env.docker`, set `N8N_ENCRYPTION_KEY` to a random value; the file says how to make one.
 
    ```bash
    npm install
@@ -69,14 +69,25 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
    npx convex dev
    ```
 
-4. Set the Convex variables listed below with `npx convex env set NAME value`.
+4. In a second terminal, set the two Convex variables that come from you:
+
+   ```bash
+   npx convex env set CLERK_JWT_ISSUER_DOMAIN https://your-app.clerk.accounts.dev
+   npx convex env set COMMUNITY_TIMEZONE America/Sao_Paulo
+   ```
+
 5. Start n8n and Mailpit.
 
    ```bash
    docker compose --env-file .env.docker up -d
    ```
 
-6. Import the files in `n8n/workflows/`, create the credentials described in `n8n/README.md`, and activate the workflows.
+6. Connect n8n to Convex. This creates both HMAC secrets, sets them in Convex and in n8n credentials, and imports and publishes the workflows. [n8n/README.md](n8n/README.md) explains each piece.
+
+   ```bash
+   npm run n8n:setup
+   ```
+
 7. Start the app.
 
    ```bash
@@ -119,9 +130,9 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `.env.local` | No | LendLoop's own sign-in and sign-up pages, `/sign-in` and `/sign-up` |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | `.env.local` | No | Where people land after signing in from the header, `/board` |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | No | Lets Convex verify Clerk tokens |
-| `N8N_WEBHOOK_URL` | Convex | No | Where Convex sends events |
-| `CONVEX_TO_N8N_SECRET` | Convex, n8n credential | Yes | Signs events sent to n8n |
-| `N8N_TO_CONVEX_SECRET` | Convex, n8n credential | Yes | Signs calls back to Convex |
+| `N8N_WEBHOOK_URL` | Convex, by `npm run n8n:setup` | No | Where Convex sends events. Unset, delivery is off and events wait in the ledger |
+| `CONVEX_TO_N8N_SECRET` | Convex and an n8n credential, by `npm run n8n:setup` | Yes | Signs events sent to n8n |
+| `N8N_TO_CONVEX_SECRET` | Convex and an n8n credential, by `npm run n8n:setup` | Yes | Signs calls back to Convex |
 | `COMMUNITY_TIMEZONE` | Convex | No | Decides when "today" starts and a loan becomes overdue |
 | `N8N_ENCRYPTION_KEY` | `.env.docker` | Yes | Encrypts credentials stored by n8n |
 
@@ -131,6 +142,7 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 | --- | --- |
 | Signed in, but signed-in pages send you back to a blank sign-in page, and the dev server logs `JWT cannot be used prior to not before date claim (nbf)` | Your computer's clock is behind, so the server rejects fresh Clerk tokens. Turn on automatic time sync and sync now, then reload. |
 | "We couldn't open your account" with a message about a missing email | The Clerk session token has no `email` claim. Add the claims from step 2 of "Run it locally", then sign out and back in. |
+| No emails arrive in Mailpit | Check that n8n is up at http://localhost:5678 and that `npm run n8n:setup` ran. Events wait and retry for about 3 hours, so they still arrive once n8n is back. On Windows, Docker Desktop also needs CPU virtualization turned on in the BIOS and a few GB free on the drive that holds its data. |
 
 ## Security and data minimization
 

@@ -1,0 +1,661 @@
+{
+  "id": "lendloopNotify01",
+  "name": "LendLoop: request notification",
+  "nodes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Receive loan event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "4c1f6a8e-2b7d-4e3a-9f51-6d0c8b2e7a14"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Read signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Rebuilds the exact text Convex signed, from the raw body: re-serialized JSON could differ.\nconst request = $input.first();\nconst raw = (await this.helpers.getBinaryDataBuffer(0, \"data\")).toString(\"utf8\");\nconst timestamp = String(request.json.headers[\"x-lendloop-timestamp\"] ?? \"\");\nreturn [{ json: {\n  rawBody: raw,\n  timestamp,\n  received: String(request.json.headers[\"x-lendloop-signature\"] ?? \"\").toLowerCase(),\n  signedText: timestamp + \".POST./webhook/lendloop-events.\" + raw,\n} }];"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Compute expected signature",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signedText }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "lendloopFromCvx1",
+          "name": "LendLoop: Convex to n8n (HMAC)"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Check signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Timestamp within 5 minutes, then a constant-time comparison.\nconst crypto = require(\"crypto\");\nconst { timestamp, received, signature, rawBody } = $input.first().json;\nconst fresh = /^\\d+$/.test(timestamp) && Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300;\nconst a = Buffer.from(String(signature));\nconst b = Buffer.from(received);\nlet valid = fresh && a.length === b.length && crypto.timingSafeEqual(a, b);\nlet event = null;\nif (valid) { try { event = JSON.parse(rawBody); } catch { valid = false; } }\nreturn [{ json: { valid, event } }];"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000013",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Refuse request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000016",
+              "name": "convexUrl",
+              "value": "http://host.docker.internal:3211",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000017",
+              "name": "appUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000018",
+              "name": "fromEmail",
+              "value": "LendLoop <no-reply@lendloop.local>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Prepare claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Signs a call to Convex: HMAC of \"timestamp.METHOD.path.body\" (docs/ARCHITECTURE.md).\nconst { convexUrl } = $('Config').first().json;\nreturn $input.all().map((item) => {\n  const body = JSON.stringify({ eventKey: $('Check signature').first().json.event.eventKey });\n  const timestamp = String(Math.floor(Date.now() / 1000));\n  return {\n    json: { body, timestamp, url: convexUrl + \"/n8n/events/claim\", signedText: timestamp + \".POST./n8n/events/claim.\" + body },\n    pairedItem: item.pairedItem,\n  };\n});"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Sign claim",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signedText }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "lendloopToConvx1",
+          "name": "LendLoop: n8n to Convex (HMAC)"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Claim event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-LendLoop-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-LendLoop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Acknowledge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000024",
+              "leftValue": "={{ $('Claim event').item.json.claimed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "name": "Write email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Plain words for each event. The payload holds only what the email needs.\nconst { appUrl, fromEmail } = $('Config').first().json;\nconst months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];\nconst day = (d) => { const [, m, dd] = d.split(\"-\").map(Number); return months[m - 1] + \" \" + dd; };\nconst range = (a, b) => (a === b ? day(a) : a.slice(0, 7) === b.slice(0, 7) ? day(a) + \" – \" + Number(b.slice(8)) : day(a) + \" – \" + day(b));\n\nreturn $input.all().map((item) => {\n  const e = $('Check signature').first().json.event;\n  const dates = range(e.startDate, e.endDate);\n  const messages = {\n    \"loan.requested\": [\"A neighbor wants to borrow your \" + e.toolName, \"A neighbor asked to borrow your \" + e.toolName + \" for \" + dates + \".\\n\\nApprove or decline it here: \" + appUrl + \"/requests\"],\n    \"loan.cancelled\": [\"A request for your \" + e.toolName + \" was cancelled\", \"The request to borrow your \" + e.toolName + \" for \" + dates + \" was cancelled. Nothing else to do.\\n\\n\" + appUrl + \"/requests\"],\n    \"loan.approved\": [\"Approved: \" + e.toolName + \", \" + dates, \"Good news: your request to borrow the \" + e.toolName + \" for \" + dates + \" was approved.\\n\\n\" + appUrl + \"/requests?view=mine\"],\n    \"loan.declined\": [\"Declined: \" + e.toolName + \", \" + dates, \"Your request to borrow the \" + e.toolName + \" for \" + dates + \" was declined. You can look for another tool on the board.\\n\\n\" + appUrl + \"/board\"],\n    \"loan.returned\": [\"Returned: \" + e.toolName, \"The \" + e.toolName + \" is marked as returned. Thanks for bringing it back.\\n\\n\" + appUrl + \"/requests?view=mine\"],\n    \"loan.overdue\": [\"Reminder: the \" + e.toolName + \" was due \" + day(e.endDate), \"The \" + e.toolName + \" you borrowed was due back on \" + day(e.endDate) + \". Please return it to its owner.\\n\\n\" + appUrl + \"/requests?view=mine\"],\n  };\n  const [subject, text] = messages[e.type];\n  return { json: { from: fromEmail, to: e.recipient.email, subject, text: \"Hi \" + e.recipient.name + \",\\n\\n\" + text + \"\\n\\nLendLoop\" }, pairedItem: item.pairedItem };\n});"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000027",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.from }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "lendloopMailpit1",
+          "name": "Mailpit (local SMTP)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "name": "Prepare completion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { convexUrl } = $('Config').first().json;\nconst path = \"/n8n/events/complete\";\nconst claimId = $('Claim event').item.json.claimId;\nconst error = $json.error ? String($json.error.message ?? $json.error).replace(/[^\\s@]+@[^\\s@]+/g, \"[email]\").slice(0, 300) : null;\nconst body = JSON.stringify(error ? { claimId, result: \"failed\", error } : { claimId, result: \"sent\" });\nconst timestamp = String(Math.floor(Date.now() / 1000));\nreturn { json: { failed: Boolean(error), body, timestamp, url: convexUrl + path, signedText: timestamp + \".POST.\" + path + \".\" + body } };"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "name": "Sign completion",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signedText }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "lendloopToConvx1",
+          "name": "LendLoop: n8n to Convex (HMAC)"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000030",
+      "name": "Complete event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-LendLoop-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-LendLoop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000032",
+      "name": "Email failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000031",
+              "leftValue": "={{ $('Prepare completion').item.json.failed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000033",
+      "name": "Fail the run",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "errorMessage": "An email could not be sent. The event is recorded as failed in Convex."
+      }
+    }
+  ],
+  "connections": {
+    "Receive loan event": {
+      "main": [
+        [
+          {
+            "node": "Read signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read signature": {
+      "main": [
+        [
+          {
+            "node": "Compute expected signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute expected signature": {
+      "main": [
+        [
+          {
+            "node": "Check signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Prepare claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare claim": {
+      "main": [
+        [
+          {
+            "node": "Sign claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign claim": {
+      "main": [
+        [
+          {
+            "node": "Claim event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim event": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge": {
+      "main": [
+        [
+          {
+            "node": "Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Write email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write email": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Prepare completion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare completion": {
+      "main": [
+        [
+          {
+            "node": "Sign completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign completion": {
+      "main": [
+        [
+          {
+            "node": "Complete event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete event": {
+      "main": [
+        [
+          {
+            "node": "Email failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email failed?": {
+      "main": [
+        [
+          {
+            "node": "Fail the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true,
+    "errorWorkflow": "lendloopErrors01"
+  },
+  "pinData": {},
+  "tags": []
+}

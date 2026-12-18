@@ -8,17 +8,23 @@
  * @module
  */
 
+import type * as delivery from "../delivery.js";
+import type * as http from "../http.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_availability from "../lib/availability.js";
 import type * as lib_catalog from "../lib/catalog.js";
 import type * as lib_community from "../lib/community.js";
+import type * as lib_delivery from "../lib/delivery.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_events from "../lib/events.js";
 import type * as lib_loanRules from "../lib/loanRules.js";
 import type * as lib_loans from "../lib/loans.js";
+import type * as lib_payload from "../lib/payload.js";
+import type * as lib_signature from "../lib/signature.js";
 import type * as lib_text from "../lib/text.js";
 import type * as lib_today from "../lib/today.js";
 import type * as loans from "../loans.js";
+import type * as n8n from "../n8n.js";
 import type * as seed from "../seed.js";
 import type * as tools from "../tools.js";
 import type * as users from "../users.js";
@@ -30,17 +36,23 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  delivery: typeof delivery;
+  http: typeof http;
   "lib/auth": typeof lib_auth;
   "lib/availability": typeof lib_availability;
   "lib/catalog": typeof lib_catalog;
   "lib/community": typeof lib_community;
+  "lib/delivery": typeof lib_delivery;
   "lib/errors": typeof lib_errors;
   "lib/events": typeof lib_events;
   "lib/loanRules": typeof lib_loanRules;
   "lib/loans": typeof lib_loans;
+  "lib/payload": typeof lib_payload;
+  "lib/signature": typeof lib_signature;
   "lib/text": typeof lib_text;
   "lib/today": typeof lib_today;
   loans: typeof loans;
+  n8n: typeof n8n;
   seed: typeof seed;
   tools: typeof tools;
   users: typeof users;

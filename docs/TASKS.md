@@ -10,8 +10,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | Done |
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | Done |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | Done |
-| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | In progress |
-| 08 | n8n integration | `feat/08-n8n` | 06 | To do |
+| 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | Done |
+| 08 | n8n integration | `feat/08-n8n` | 06 | In progress |
 | 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | To do |
 | 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | To do |
 | 11 | Public demo (optional) | `chore/11-demo` | 10 | To do |
@@ -82,16 +82,16 @@ Use the `lendloop-ui` skill.
 
 Use the `n8n-automation` skill.
 
-- [ ] `docker-compose.yml` runs n8n and Mailpit on pinned versions
-- [ ] Signing and verifying work in both directions, and tests reject a bad signature, a changed body, and an old timestamp
-- [ ] The four HTTP endpoints follow the contract
-- [ ] `request-notification.json` sends an email for each loan event
-- [ ] `overdue-reminders.json` runs daily and can be run by hand
-- [ ] `error-handler.json` reports failed runs to Convex
-- [ ] Sending the same event twice produces one email
-- [ ] Running the reminder workflow twice in a day produces one reminder per loan
-- [ ] With n8n stopped, a borrow request still succeeds and its email arrives after n8n restarts within the retry period
-- [ ] Exported JSON has no secrets, and `n8n/README.md` explains import and credentials
+- [x] `docker-compose.yml` runs n8n and Mailpit on pinned versions
+- [x] Signing and verifying work in both directions, and tests reject a bad signature, a changed body, and an old timestamp
+- [x] The four HTTP endpoints follow the contract
+- [x] `request-notification.json` sends an email for each loan event
+- [x] `overdue-reminders.json` runs daily and can be run by hand
+- [x] `error-handler.json` reports failed runs to Convex
+- [x] Sending the same event twice produces one email
+- [x] Running the reminder workflow twice in a day produces one reminder per loan
+- [x] With n8n stopped, a borrow request still succeeds and its email arrives after n8n restarts within the retry period
+- [x] Exported JSON has no secrets, and `n8n/README.md` explains import and credentials
 
 ## 09 Admin and automation activity
 

@@ -121,5 +121,7 @@ The receiver checks the signature against the raw body, before parsing it, and r
 - **n8n:** verify, claim, send, complete. It sends only when `claimed` is true.
 - A `failed` event can be claimed again.
 - A claim older than 15 minutes can be taken over, so a crash does not block the event forever.
+- Each delivery attempt schedules a timeout check 60 seconds behind it. An attempt with no recorded result by then counts as failed, so a crashed action still leads to a retry. The retries wait 30 seconds, 2 minutes, 10 minutes, 30 minutes, and 2 hours.
+- With `N8N_WEBHOOK_URL` unset, delivery is off: events wait in the ledger as `queued`, and nothing is recorded as failed.
 - **Known limit:** a crash between sending and completing can cause one duplicate email after that takeover. Closing that gap needs an email provider that accepts idempotency keys.
 - Failed events and workflow errors appear on the admin page. The loan page shows recent activity, such as "Reminder sent 2 days ago".

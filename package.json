@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/test.mjs run",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "n8n:setup": "node scripts/n8n-setup.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

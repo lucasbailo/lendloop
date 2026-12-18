@@ -1,0 +1,52 @@
+# n8n sends LendLoop's notifications; Mailpit catches every email in a local
+# inbox. Start with: docker compose --env-file .env.docker up -d
+#
+#   n8n     http://localhost:5678
+#   Mailpit http://localhost:8025 (inbox), SMTP on localhost:1025
+#
+# Versions are pinned: n8n changes how nodes and credentials work between
+# releases, and the exported workflows in n8n/workflows/ target this one.
+
+services:
+  n8n:
+    image: n8nio/n8n:2.49.9
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # Encrypts the credentials n8n stores, including both HMAC secrets.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env.docker}
+      # Schedules and "today" follow the community's time zone.
+      GENERIC_TIMEZONE: ${COMMUNITY_TIMEZONE:-America/Sao_Paulo}
+      TZ: ${COMMUNITY_TIMEZONE:-America/Sao_Paulo}
+      # n8n's own base URL for webhooks (not the Convex variable of the same name).
+      N8N_WEBHOOK_URL: http://localhost:5678/
+      # Secrets live in n8n credentials, never in environment variables that
+      # a Code node could read.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      # Code nodes may use Node's crypto, for a constant-time signature check.
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      # Execution logs contain email addresses: keep them for 7 days only.
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Plain HTTP on localhost.
+      N8N_SECURE_COOKIE: "false"
+    extra_hosts:
+      # Lets workflows reach the Convex backend running on this machine.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  n8n_data:

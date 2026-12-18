@@ -2,6 +2,7 @@ import type { Infer } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import type { eventType } from "../schema";
+import { scheduleAttempt } from "./delivery";
 
 export type EventType = Infer<typeof eventType>;
 
@@ -21,7 +22,8 @@ const EVENT_FOR_STATUS = {
  * through the index inside the mutation is safe, because two racing inserts
  * conflict and one retries.
  *
- * Delivery to n8n is scheduled from here in task 08.
+ * Delivery to n8n is scheduled in the same transaction, so it runs only if the
+ * change commits.
  */
 export async function recordLoanEvent(ctx: MutationCtx, loan: Doc<"loans">) {
   const key = `loan:${loan._id}:${loan.status}`;
@@ -31,7 +33,7 @@ export async function recordLoanEvent(ctx: MutationCtx, loan: Doc<"loans">) {
     .unique();
   if (existing !== null) return existing._id;
 
-  return await ctx.db.insert("automationEvents", {
+  const eventId = await ctx.db.insert("automationEvents", {
     key,
     type: EVENT_FOR_STATUS[loan.status],
     loanId: loan._id,
@@ -39,4 +41,6 @@ export async function recordLoanEvent(ctx: MutationCtx, loan: Doc<"loans">) {
     attempts: 0,
     updatedAt: Date.now(),
   });
+  await scheduleAttempt(ctx, (await ctx.db.get("automationEvents", eventId))!);
+  return eventId;
 }
