@@ -4,6 +4,9 @@
 #   n8n     http://localhost:5678
 #   Mailpit http://localhost:8025 (inbox), SMTP on localhost:1025
 #
+# Ports listen on this machine only: Mailpit shows every email, and a fresh
+# n8n lets the first visitor create its owner account.
+#
 # Versions are pinned: n8n changes how nodes and credentials work between
 # releases, and the exported workflows in n8n/workflows/ target this one.
 
@@ -12,7 +15,7 @@ services:
     image: n8nio/n8n:2.49.9
     restart: unless-stopped
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       # Encrypts the credentials n8n stores, including both HMAC secrets.
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env.docker}
@@ -45,8 +48,8 @@ services:
     image: axllent/mailpit:v1.35.1
     restart: unless-stopped
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
 volumes:
   n8n_data:
