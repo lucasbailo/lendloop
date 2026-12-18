@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { BoardSkeleton } from "@/components/skeletons";
 import { BoardView } from "./board-view";
 
+// Signed-in pages wait for the session and the user's row before rendering
+// (see EnsureUser in (app)/layout.tsx), so navigating here is not instant.
+export const instant = false;
+
 export const metadata: Metadata = { title: "The board · LendLoop" };
 
 export default function BoardPage() {

@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { ListSkeleton } from "@/components/skeletons";
 import { AdminView } from "./admin-view";
 
+// Signed-in pages wait for the session and the user's row before rendering
+// (see EnsureUser in (app)/layout.tsx), so navigating here is not instant.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Admin · LendLoop", robots: { index: false } };
 
 export default function AdminPage() {
