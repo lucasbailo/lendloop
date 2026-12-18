@@ -105,12 +105,20 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `.env.local` | No | Clerk browser key |
 | `CLERK_SECRET_KEY` | `.env.local` | Yes | Clerk server key |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `.env.local` | No | LendLoop's own sign-in and sign-up pages, `/sign-in` and `/sign-up` |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | `.env.local` | No | Where people land after signing in from the header, `/board` |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | No | Lets Convex verify Clerk tokens |
 | `N8N_WEBHOOK_URL` | Convex | No | Where Convex sends events |
 | `CONVEX_TO_N8N_SECRET` | Convex, n8n credential | Yes | Signs events sent to n8n |
 | `N8N_TO_CONVEX_SECRET` | Convex, n8n credential | Yes | Signs calls back to Convex |
 | `COMMUNITY_TIMEZONE` | Convex | No | Decides when "today" starts and a loan becomes overdue |
 | `N8N_ENCRYPTION_KEY` | `.env.docker` | Yes | Encrypts credentials stored by n8n |
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Signed in, but signed-in pages send you back to a blank sign-in page, and the dev server logs `JWT cannot be used prior to not before date claim (nbf)` | Your computer's clock is behind, so the server rejects fresh Clerk tokens. Turn on automatic time sync and sync now, then reload. |
+| "We couldn't open your account" with a message about a missing email | The Clerk session token has no `email` claim. Add the claims from step 2 of "Run it locally", then sign out and back in. |
 
 ## Security and data minimization
 

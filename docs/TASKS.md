@@ -38,12 +38,12 @@ Use the `lendloop-ui` skill.
 
 ## 03 Auth and users
 
-- [ ] Clerk sign-in, sign-up, and sign-out work
-- [ ] Convex verifies Clerk tokens
-- [ ] First sign-in creates one `users` row, even when called twice
-- [ ] `requireUser` and `requireAdmin` helpers exist and are tested
-- [ ] Signed-in routes redirect visitors to sign-in
-- [ ] An internal mutation promotes the first admin
+- [x] Clerk sign-in, sign-up, and sign-out work
+- [x] Convex verifies Clerk tokens
+- [x] First sign-in creates one `users` row, even when called twice
+- [x] `requireUser` and `requireAdmin` helpers exist and are tested
+- [x] Signed-in routes redirect visitors to sign-in
+- [x] An internal mutation promotes the first admin
 
 ## 04 Tools backend
 
