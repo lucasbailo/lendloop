@@ -8,8 +8,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 02 | Design system | `feat/02-design-system` | 01 | Done |
 | 03 | Auth and users | `feat/03-auth` | 01 | Done |
 | 04 | Tools backend | `feat/04-tools-backend` | 03 | Done |
-| 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | In progress |
-| 06 | Loans backend | `feat/06-loans-backend` | 04 | To do |
+| 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | Done |
+| 06 | Loans backend | `feat/06-loans-backend` | 04 | In progress |
 | 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | To do |
 | 08 | n8n integration | `feat/08-n8n` | 06 | To do |
 | 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | To do |
@@ -63,12 +63,12 @@ Use the `lendloop-ui` skill.
 
 ## 06 Loans backend
 
-- [ ] Request, cancel, approve, decline, and return follow the state diagram
-- [ ] Every invalid transition has a test that expects a refusal
-- [ ] Overlap, overdue, and automatic decline rules are tested
-- [ ] Two approvals of overlapping requests cannot both succeed
-- [ ] Date tests cover the edge of midnight in `COMMUNITY_TIMEZONE`
-- [ ] Each status change saves its event in the same transaction
+- [x] Request, cancel, approve, decline, and return follow the state diagram
+- [x] Every invalid transition has a test that expects a refusal
+- [x] Overlap, overdue, and automatic decline rules are tested
+- [x] Two approvals of overlapping requests cannot both succeed
+- [x] Date tests cover the edge of midnight in `COMMUNITY_TIMEZONE`
+- [x] Each status change saves its event in the same transaction
 
 ## 07 Loans UI
 

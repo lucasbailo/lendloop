@@ -74,7 +74,9 @@ export const demo = internalMutation({
       tools[key] = await ctx.db.insert("tools", { ownerId: users[owner], ...tool });
     }
 
-    // Loans relative to today, so every state shows on the board whenever this runs.
+    // Loans relative to today, so every state shows on the board whenever this
+    // runs. They are written directly, with no ledger events: demo history
+    // should not send anyone a notification.
     const today = communityToday();
     const loans = [
       // On loan: Bruno has Ana's ladder until the day after tomorrow.
