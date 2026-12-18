@@ -118,7 +118,9 @@ function AttentionRow({
         <p className="font-medium">
           {event.status === "failed"
             ? `Failed after ${event.attempts} ${event.attempts === 1 ? "attempt" : "attempts"}`
-            : "Waiting: notifications were off"}
+            : event.status === "claimed"
+              ? "Stuck: n8n claimed it and never finished"
+              : "Waiting: notifications were off"}
           <span className="font-normal text-muted-foreground"> · {timeAgo(event.at, now)}</span>
         </p>
         {event.lastError ? <p className="break-words text-muted-foreground">{event.lastError}</p> : null}

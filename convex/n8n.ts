@@ -7,6 +7,9 @@ import { internalMutation, internalQuery } from "./_generated/server";
 import { communityToday } from "./lib/community";
 import { buildPayload, type EventPayload } from "./lib/payload";
 
+/** Removes email addresses from text that reaches admins. */
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+
 /** A claim older than this can be taken over, so a crashed run does not block an event forever. */
 export const CLAIM_TTL_MS = 15 * 60_000;
 const OVERDUE_LIMIT = 200;
@@ -78,6 +81,27 @@ export const claim = internalMutation({
 
     const now = Date.now();
     if (event.status === "sent") return { claimed: false, reason: "already_sent" };
+    if (event.status === "skipped") return { claimed: false, reason: "stale" };
+
+    // An email must still be true when it goes out, including after a retry:
+    // the loan must still be in the status the event reports, and a reminder
+    // must be for today and for a loan that is still overdue.
+    const loan = await ctx.db.get("loans", event.loanId);
+    const [, , reported, overdueDay] = match;
+    const today = communityToday();
+    const stillTrue =
+      loan !== null &&
+      (overdueDay
+        ? overdueDay === today && loan.status === "approved" && loan.endDate < today
+        : loan.status === reported);
+    if (!stillTrue) {
+      await ctx.db.patch("automationEvents", event._id, {
+        status: "skipped",
+        lastError: loan ? `No longer true: the loan is now ${loan.status}.` : "No longer true: the loan is gone.",
+        updatedAt: now,
+      });
+      return { claimed: false, reason: "stale" };
+    }
     if (event.status === "claimed" && event.claimedAt !== undefined && now - event.claimedAt < CLAIM_TTL_MS) {
       return { claimed: false, reason: "claimed_elsewhere" };
     }
@@ -103,14 +127,13 @@ export const complete = internalMutation({
     if (event.status !== "claimed") return { recorded: event.status === result };
     await ctx.db.patch("automationEvents", event._id, {
       status: result,
-      lastError: result === "failed" ? (error ?? "send failed").slice(0, 500) : undefined,
+      // n8n removes emails from error text too; this keeps the rule on the server.
+      lastError: result === "failed" ? (error ?? "send failed").replace(EMAIL, "[email]").slice(0, 500) : undefined,
       updatedAt: Date.now(),
     });
     return { recorded: true };
   },
 });
-
-const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
 
 /** Records a failed n8n run once per execution id, with emails removed from the message. */
 export const recordWorkflowError = internalMutation({

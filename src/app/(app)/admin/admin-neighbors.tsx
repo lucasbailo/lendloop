@@ -89,7 +89,8 @@ function NeighborRow({ person, onChange }: { person: Neighbor; onChange: (text: 
           pending={pending}
           onClick={toggle}
           className="w-full sm:w-auto"
-          aria-label={`${person.trustedLender ? "Remove the Trusted Lender badge from" : "Mark as Trusted Lender:"} ${person.displayName}`}
+          // Each label starts with the visible text, so voice control finds the button.
+          aria-label={`${person.trustedLender ? "Remove badge from" : "Mark as Trusted Lender:"} ${person.displayName}`}
         >
           {person.trustedLender ? "Remove badge" : "Mark as Trusted Lender"}
         </Button>

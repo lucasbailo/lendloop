@@ -198,7 +198,8 @@ function NextAction({ loan, side, onAnnounce }: { loan: Loan; side: Side; onAnno
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           <Button
             pending={pending}
-            aria-label={`Approve ${person}'s request for ${tool}`}
+            // Each label starts with the visible text, so voice control finds the button.
+            aria-label={pending ? undefined : `Approve ${person}'s request for ${tool}`}
             onClick={async () => {
               setPending(true);
               setError(null);
@@ -241,7 +242,7 @@ function NextAction({ loan, side, onAnnounce }: { loan: Loan; side: Side; onAnno
       <ConfirmDialog
         className={fullWidth}
         triggerLabel="Mark as returned"
-        triggerAriaLabel={`Mark ${tool} as returned`}
+        triggerAriaLabel={`Mark as returned: ${tool}`}
         triggerVariant={loan.status === "overdue" ? "default" : "outline"}
         title={`Is your ${tool} back?`}
         description={`Mark it as returned once ${person} has given it back. We'll let them know.`}
@@ -259,7 +260,7 @@ function NextAction({ loan, side, onAnnounce }: { loan: Loan; side: Side; onAnno
       <ConfirmDialog
         className={fullWidth}
         triggerLabel="Cancel request"
-        triggerAriaLabel={`Cancel your request for ${tool}`}
+        triggerAriaLabel={`Cancel request for ${tool}`}
         title={`Cancel your request for ${tool}?`}
         description={`${person} won't need to answer it. You can ask again later.`}
         confirmLabel="Cancel request"

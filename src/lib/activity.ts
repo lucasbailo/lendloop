@@ -11,7 +11,7 @@ export type ActivityType =
   | "loan.returned"
   | "loan.overdue";
 
-export type ActivityStatus = "queued" | "claimed" | "sent" | "failed";
+export type ActivityStatus = "queued" | "claimed" | "sent" | "failed" | "skipped";
 
 export type Activity = { type: ActivityType; status: ActivityStatus; at: number; waiting?: boolean };
 
@@ -40,6 +40,7 @@ export function timeAgo(at: number, now: number): string {
 export function describeActivity(activity: Activity, now: number): string {
   if (activity.status === "sent") return `${ACTIVITY_LABEL[activity.type].sent} ${timeAgo(activity.at, now)}`;
   if (activity.status === "failed") return "Notification failed. An admin can send it again.";
+  if (activity.status === "skipped") return "Notification skipped: it was no longer true";
   if (activity.waiting) return "Notification waiting. An admin can send it.";
   return "Notification on its way";
 }

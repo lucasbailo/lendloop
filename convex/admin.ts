@@ -14,6 +14,7 @@ import { communityToday } from "./lib/community";
 import { deliveryEnabled, scheduleAttempt } from "./lib/delivery";
 import { fail } from "./lib/errors";
 import { isOverdue } from "./lib/loanRules";
+import { CLAIM_TTL_MS } from "./n8n";
 import { eventStatus, eventType, role } from "./schema";
 
 const clientDay = v.string();
@@ -132,8 +133,13 @@ export const setTrustedLender = mutation({
   },
 });
 
-/** An event waits forever when it is queued with no attempt in flight, as after delivery was off. */
-const isStuck = (e: Doc<"automationEvents">) => e.status === "queued" && e.pendingAttempt === undefined;
+/**
+ * An event that will not move on its own: queued with no attempt in flight,
+ * as after delivery was off, or claimed by an n8n run that never completed.
+ */
+const isStuck = (e: Doc<"automationEvents">, now: number) =>
+  (e.status === "queued" && e.pendingAttempt === undefined) ||
+  (e.status === "claimed" && (e.claimedAt === undefined || now - e.claimedAt >= CLAIM_TTL_MS));
 
 /**
  * Notifications that need an admin: failed ones, and queued ones nothing is
@@ -157,8 +163,9 @@ export const listEventsNeedingAttention = query({
   ),
   handler: async (ctx) => {
     await requireAdmin(ctx);
-    const [failed, queued] = await Promise.all(
-      (["failed", "queued"] as const).map((status) =>
+    const now = Date.now();
+    const [failed, queued, claimed] = await Promise.all(
+      (["failed", "queued", "claimed"] as const).map((status) =>
         ctx.db
           .query("automationEvents")
           .withIndex("by_status", (q) => q.eq("status", status))
@@ -166,7 +173,7 @@ export const listEventsNeedingAttention = query({
           .take(ATTENTION_LIMIT),
       ),
     );
-    const events = [...failed, ...queued.filter(isStuck)]
+    const events = [...failed, ...[...queued, ...claimed].filter((e) => isStuck(e, now))]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, ATTENTION_LIMIT);
 
@@ -237,7 +244,7 @@ export const retryEvent = mutation({
     await requireAdmin(ctx);
     const event = await ctx.db.get("automationEvents", eventId);
     if (event === null) fail("NOT_FOUND");
-    if (event.status !== "failed" && !isStuck(event)) {
+    if (event.status !== "failed" && !isStuck(event, Date.now())) {
       fail("INVALID_STATE", `This notification is ${event.status}, so there is nothing to retry.`);
     }
     if (!deliveryEnabled()) fail("DELIVERY_OFF");

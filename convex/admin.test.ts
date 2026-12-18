@@ -42,7 +42,7 @@ async function world() {
 
 type World = Awaited<ReturnType<typeof world>>;
 
-function addEvent(w: World, status: "queued" | "claimed" | "sent" | "failed", extra: { pendingAttempt?: number } = {}) {
+function addEvent(w: World, status: "queued" | "claimed" | "sent" | "failed", extra: { pendingAttempt?: number; claimedAt?: number } = {}) {
   return w.t.run((ctx) =>
     ctx.db.insert("automationEvents", {
       key: `loan:${w.loanId}:${status}-${Math.random()}`,
@@ -142,7 +142,7 @@ describe("automation activity", () => {
     const failed = await addEvent(w, "failed");
     const stuck = await addEvent(w, "queued");
     await addEvent(w, "queued", { pendingAttempt: 1 });
-    await addEvent(w, "claimed");
+    await addEvent(w, "claimed", { claimedAt: Date.now() - 60_000 });
     await addEvent(w, "sent");
 
     const events = await w.admin.as.query(api.admin.listEventsNeedingAttention, {});
@@ -194,9 +194,17 @@ describe("admin.retryEvent", () => {
     expect(await w.t.run((ctx) => ctx.db.get("automationEvents", eventId))).toMatchObject({ pendingAttempt: 1 });
   });
 
+  test("picks up a claim whose n8n run never completed (older than 15 minutes)", async () => {
+    const w = await world();
+    const eventId = await addEvent(w, "claimed", { claimedAt: Date.now() - 16 * 60_000 });
+    expect((await w.admin.as.query(api.admin.listEventsNeedingAttention, {})).map((e) => e._id)).toContain(eventId);
+    await w.admin.as.mutation(api.admin.retryEvent, { eventId });
+    expect(await w.t.run((ctx) => ctx.db.get("automationEvents", eventId))).toMatchObject({ status: "queued", pendingAttempt: 1 });
+  });
+
   test.each(["sent", "claimed"] as const)("refuses a %s event and changes nothing", async (status) => {
     const w = await world();
-    const eventId = await addEvent(w, status);
+    const eventId = await addEvent(w, status, { claimedAt: Date.now() });
     const before = await snapshot(w);
     await expectCode(w.admin.as.mutation(api.admin.retryEvent, { eventId }), "INVALID_STATE");
     expect(await snapshot(w)).toEqual(before);

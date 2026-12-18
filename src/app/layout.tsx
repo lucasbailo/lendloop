@@ -41,6 +41,16 @@ const clerkAppearance = {
     fontFamily: "var(--font-body)",
     borderRadius: "6px",
   },
+  elements: {
+    // Links take the text color, underlined: the board green is too dark to
+    // read as text on the dark theme's panels.
+    footerActionLink: { color: "var(--ll-ink)", textDecoration: "underline", textUnderlineOffset: "3px" },
+  },
+  options: {
+    // Hides the orange "Development mode" strip Clerk adds with test keys; its
+    // text fails contrast. Production keys never show it.
+    unsafe_disableDevelopmentModeWarnings: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

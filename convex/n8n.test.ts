@@ -310,3 +310,56 @@ describe("delivery to n8n", () => {
     expect(await eventByKey(w.t, event.key)).toEqual(before);
   });
 });
+
+describe("a notification must still be true when n8n claims it", () => {
+  test("a request cancelled before delivery is skipped, not sent", async () => {
+    const w = await world();
+    const loanId = await w.borrower.as.mutation(api.loans.request, { toolId: w.toolId, startDate: TODAY, endDate: "2026-01-12" });
+    await w.borrower.as.mutation(api.loans.cancel, { loanId });
+
+    const result = await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: `loan:${loanId}:pending` });
+    expect(result.body).toEqual({ claimed: false, reason: "stale" });
+    expect(await eventByKey(w.t, `loan:${loanId}:pending`)).toMatchObject({
+      status: "skipped",
+      lastError: "No longer true: the loan is now cancelled.",
+    });
+    // The cancellation itself is still true, so it goes out.
+    expect((await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: `loan:${loanId}:cancelled` })).body).toMatchObject({ claimed: true });
+  });
+
+  test("yesterday's reminder is skipped when retried today", async () => {
+    const w = await world();
+    const loanId = await addLoan(w, "2026-01-05", "2026-01-08", "approved");
+    const key = `loan:${loanId}:overdue:${TODAY}`;
+    const claim = await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: key });
+    await fromN8n(w.t, "POST", "/n8n/events/complete", { claimId: claim.body.claimId, result: "failed", error: "SMTP down" });
+
+    vi.setSystemTime(new Date("2026-01-11T15:00:00Z"));
+    expect((await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: key })).body).toEqual({ claimed: false, reason: "stale" });
+    expect((await eventByKey(w.t, key))?.status).toBe("skipped");
+  });
+
+  test("an error reported on completion is stored without email addresses", async () => {
+    const w = await world();
+    const loanId = await w.borrower.as.mutation(api.loans.request, { toolId: w.toolId, startDate: TODAY, endDate: "2026-01-12" });
+    const key = `loan:${loanId}:pending`;
+    const claim = await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: key });
+    await fromN8n(w.t, "POST", "/n8n/events/complete", { claimId: claim.body.claimId, result: "failed", error: "Mailbox ana@example.com is full" });
+    expect((await eventByKey(w.t, key))?.lastError).toBe("Mailbox [email] is full");
+  });
+});
+
+describe("delivery.requeueStaleClaims", () => {
+  test("puts claims older than 15 minutes back in the queue, and leaves fresh ones", async () => {
+    const w = await world();
+    const stale = await w.borrower.as.mutation(api.loans.request, { toolId: w.toolId, startDate: TODAY, endDate: "2026-01-11" });
+    await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: `loan:${stale}:pending` });
+    vi.advanceTimersByTime(16 * 60_000);
+    const fresh = await w.borrower.as.mutation(api.loans.request, { toolId: w.toolId, startDate: "2026-01-14", endDate: "2026-01-15" });
+    await fromN8n(w.t, "POST", "/n8n/events/claim", { eventKey: `loan:${fresh}:pending` });
+
+    expect(await w.t.mutation(internal.delivery.requeueStaleClaims, {})).toBe(1);
+    expect(await eventByKey(w.t, `loan:${stale}:pending`)).toMatchObject({ status: "queued", attempts: 1, pendingAttempt: 1 });
+    expect((await eventByKey(w.t, `loan:${fresh}:pending`))?.status).toBe("claimed");
+  });
+});

@@ -12,8 +12,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | Done |
 | 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | Done |
 | 08 | n8n integration | `feat/08-n8n` | 06 | Done |
-| 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | In progress |
-| 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | To do |
+| 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | Done |
+| 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | In progress |
 | 11 | Public demo (optional) | `chore/11-demo` | 10 | To do |
 
 ## 01 Project foundation
@@ -103,12 +103,12 @@ Use the `n8n-automation` skill.
 
 ## 10 Final quality and delivery
 
-- [ ] Playwright covers sign-in, listing, requesting, approving, and returning with two users
-- [ ] Automated accessibility checks pass on every page
-- [ ] Security review is done and its findings are resolved
-- [ ] The README setup works from a fresh clone, with no step from memory
-- [ ] README has screenshots, and its status note is removed
-- [ ] The Git history and the exported workflows contain no secrets
+- [x] Playwright covers sign-in, listing, requesting, approving, and returning with two users
+- [x] Automated accessibility checks pass on every page
+- [x] Security review is done and its findings are resolved
+- [x] The README setup works from a fresh clone, with no step from memory
+- [x] README has screenshots, and its status note is removed
+- [x] The Git history and the exported workflows contain no secrets
 
 ## 11 Public demo (optional)
 
