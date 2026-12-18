@@ -41,7 +41,7 @@ describe("describeActivity", () => {
       "Notification skipped: it was no longer true",
     );
     expect(describeActivity({ type: "loan.approved", status: "queued", at: now, waiting: true }, now)).toBe(
-      "Notification waiting. An admin can send it.",
+      "Notification not sent yet",
     );
   });
 });

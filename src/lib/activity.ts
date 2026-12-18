@@ -41,6 +41,7 @@ export function describeActivity(activity: Activity, now: number): string {
   if (activity.status === "sent") return `${ACTIVITY_LABEL[activity.type].sent} ${timeAgo(activity.at, now)}`;
   if (activity.status === "failed") return "Notification failed. An admin can send it again.";
   if (activity.status === "skipped") return "Notification skipped: it was no longer true";
-  if (activity.waiting) return "Notification waiting. An admin can send it.";
+  // True whether notifications are on (an admin can send it) or off, as in the demo.
+  if (activity.waiting) return "Notification not sent yet";
   return "Notification on its way";
 }
