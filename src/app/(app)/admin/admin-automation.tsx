@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { CircleCheckIcon, RefreshCwIcon } from "lucide-react";
+import { BellOffIcon, CircleCheckIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import { EmptyState } from "@/components/empty-state";
@@ -19,6 +19,7 @@ type AttentionEvent = FunctionReturnType<typeof api.admin.listEventsNeedingAtten
 export function AdminAutomation() {
   const events = useQuery(api.admin.listEventsNeedingAttention);
   const errors = useQuery(api.admin.listWorkflowErrors);
+  const delivery = useQuery(api.admin.deliveryStatus);
   const now = useNow();
   const [announcement, setAnnouncement] = useState("");
 
@@ -27,6 +28,16 @@ export function AdminAutomation() {
       <p role="status" className="sr-only">
         {announcement}
       </p>
+
+      {delivery?.enabled === false ? (
+        <p className="flex items-start gap-2 rounded-lg border border-line bg-surface p-4">
+          <BellOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            <strong className="font-medium">Notifications are off on this deployment.</strong> Loan events are still
+            saved and wait here as queued, so nothing is recorded as failed. Set N8N_WEBHOOK_URL to turn them on.
+          </span>
+        </p>
+      ) : null}
 
       <section aria-labelledby="attention-heading">
         <h2 id="attention-heading" className="text-2xl">
