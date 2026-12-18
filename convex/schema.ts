@@ -12,6 +12,23 @@ export const loanStatus = v.union(
   v.literal("returned"),
 );
 
+export const eventType = v.union(
+  v.literal("loan.requested"),
+  v.literal("loan.cancelled"),
+  v.literal("loan.approved"),
+  v.literal("loan.declined"),
+  v.literal("loan.returned"),
+  v.literal("loan.overdue"),
+);
+
+// queued -> claimed -> sent | failed (see docs/ARCHITECTURE.md)
+export const eventStatus = v.union(
+  v.literal("queued"),
+  v.literal("claimed"),
+  v.literal("sent"),
+  v.literal("failed"),
+);
+
 export default defineSchema({
   users: defineTable({
     // Stable id from the Clerk token: issuer plus subject.
@@ -47,5 +64,30 @@ export default defineSchema({
     startDate: v.string(),
     endDate: v.string(),
     status: loanStatus,
-  }).index("by_tool_status", ["toolId", "status"]),
+  })
+    .index("by_tool_status", ["toolId", "status"])
+    .index("by_borrower", ["borrowerId"])
+    .index("by_owner", ["ownerId"]),
+
+  /**
+   * The ledger: one row per notification n8n must send. Saved in the same
+   * transaction as the change it reports, so an n8n outage delays a
+   * notification and never loses it. Holds no names or emails: the payload is
+   * built when the event is delivered.
+   */
+  automationEvents: defineTable({
+    // Unique by convention, checked through by_key before every insert.
+    key: v.string(),
+    type: eventType,
+    loanId: v.id("loans"),
+    status: eventStatus,
+    attempts: v.number(),
+    lastError: v.optional(v.string()),
+    claimId: v.optional(v.string()),
+    claimedAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  })
+    .index("by_key", ["key"])
+    .index("by_status", ["status"])
+    .index("by_loan", ["loanId"]),
 });

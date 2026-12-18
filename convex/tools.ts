@@ -7,6 +7,7 @@ import { toolStatus } from "./lib/availability";
 import { category, condition, DESCRIPTION_MAX, NAME_MAX } from "./lib/catalog";
 import { communityToday } from "./lib/community";
 import { fail } from "./lib/errors";
+import { declinePendingRequests } from "./lib/loans";
 import { cleanText } from "./lib/text";
 
 /**
@@ -204,8 +205,8 @@ export const update = mutation({
 
 /**
  * Removes a tool from the board. Its owner may, and so may any admin. The row
- * stays, with removedAt set, so loan history survives. Declining its pending
- * requests arrives with the loan rules in task 06.
+ * stays, with removedAt set, so loan history survives. Its pending requests
+ * are declined, each with its own event.
  */
 export const remove = mutation({
   args: { toolId: v.id("tools") },
@@ -215,6 +216,8 @@ export const remove = mutation({
     const tool = await getListedTool(ctx, toolId);
     if (tool.ownerId !== user._id && user.role !== "admin") fail("FORBIDDEN");
     await ctx.db.patch("tools", tool._id, { removedAt: Date.now() });
+    // Nobody can borrow it now. An approved loan continues until it is returned.
+    await declinePendingRequests(ctx, tool._id);
     return null;
   },
 });

@@ -10,7 +10,17 @@ const MESSAGES: Record<ErrorCode, string> = {
   NOT_FOUND: "We couldn't find that. It may have been removed.",
   // Replaced by the server's message, which names the field.
   INVALID_INPUT: "Check the form and try again.",
+  // Replaced by the server's message, which says the request's current status.
+  INVALID_STATE: "Someone acted on this request first. Refresh to see where it stands.",
+  DATES_UNAVAILABLE: "Those dates were just taken. Pick another range.",
+  TOOL_OVERDUE:
+    "This tool is still out on an overdue loan. Mark that loan as returned before approving new requests.",
+  REQUEST_EXPIRED:
+    "This request's start date has passed. Decline it, and your neighbor can ask again for new dates.",
 };
+
+/** Codes whose server message is already plain words for this situation. */
+const SERVER_WORDED = new Set<ErrorCode>(["INVALID_INPUT", "INVALID_STATE"]);
 
 const FALLBACK = "Something went wrong on our side. Try again in a moment.";
 
@@ -18,7 +28,9 @@ const FALLBACK = "Something went wrong on our side. Try again in a moment.";
 export function messageFor(error: unknown): string {
   if (error instanceof ConvexError) {
     const data = error.data as Partial<ErrorData> | undefined;
-    if (data?.code === "INVALID_INPUT" && data.message) return data.message;
+    if (data?.code && SERVER_WORDED.has(data.code) && data.message && data.message !== data.code) {
+      return data.message;
+    }
     if (data?.code && data.code in MESSAGES) return MESSAGES[data.code];
   }
   return FALLBACK;

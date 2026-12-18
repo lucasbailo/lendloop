@@ -17,7 +17,16 @@ export type ErrorCode =
   // Missing, or hidden from this caller.
   | "NOT_FOUND"
   // An argument broke a rule, such as an empty name. `field` names it.
-  | "INVALID_INPUT";
+  | "INVALID_INPUT"
+  // The loan is not in the status this action needs, such as approving a
+  // cancelled request. Usually someone else acted first.
+  | "INVALID_STATE"
+  // The dates overlap an approved loan of the same tool.
+  | "DATES_UNAVAILABLE"
+  // The tool has an overdue loan, so no new loan can be approved.
+  | "TOOL_OVERDUE"
+  // The request's start date has passed, so it can no longer be approved.
+  | "REQUEST_EXPIRED";
 
 export type ErrorData = { code: ErrorCode; message: string; field?: string };
 
