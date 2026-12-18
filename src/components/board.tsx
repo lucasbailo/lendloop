@@ -8,18 +8,24 @@ import { cn } from "@/lib/utils";
 export function Board({
   label,
   children,
+  compact = false,
   className,
 }: {
   /** Names the list for screen readers, such as "Available tools". */
   label: string;
   children: ReactNode;
+  /** At most four per row, for a board that shares the width with other content. */
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <section aria-label={label} className={cn("pegboard w-full", className)}>
       <ul
         role="list"
-        className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-8 sm:grid-cols-3 sm:gap-x-6 sm:px-6 lg:grid-cols-4 xl:grid-cols-5"
+        className={cn(
+          "mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-8 sm:grid-cols-3 sm:gap-x-6 sm:px-6",
+          compact ? "xl:grid-cols-4" : "lg:grid-cols-4 xl:grid-cols-5",
+        )}
       >
         {Children.map(children, (child) => (child ? <li>{child}</li> : null))}
       </ul>
