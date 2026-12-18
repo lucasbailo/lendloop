@@ -124,4 +124,6 @@ The receiver checks the signature against the raw body, before parsing it, and r
 - Each delivery attempt schedules a timeout check 60 seconds behind it. An attempt with no recorded result by then counts as failed, so a crashed action still leads to a retry. The retries wait 30 seconds, 2 minutes, 10 minutes, 30 minutes, and 2 hours.
 - With `N8N_WEBHOOK_URL` unset, delivery is off: events wait in the ledger as `queued`, and nothing is recorded as failed.
 - **Known limit:** a crash between sending and completing can cause one duplicate email after that takeover. Closing that gap needs an email provider that accepts idempotency keys.
-- Failed events and workflow errors appear on the admin page. The loan page shows recent activity, such as "Reminder sent 2 days ago".
+- Failed events and workflow errors appear on the admin page (`convex/admin.ts`), with queued events that nothing is delivering, such as those saved while delivery was off. An admin can send any of them again: `retryEvent` gives it a fresh set of attempts, and the claim still allows one email. An event that is `sent` or `claimed` cannot be retried.
+- Each loan's people and admins see its recent activity, such as "Reminder sent 2 days ago": the event's type, status, and time only, never its payload or error text.
+- Admins see display names, like everyone else. No admin function returns an email.

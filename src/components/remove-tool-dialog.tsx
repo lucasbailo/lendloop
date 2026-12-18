@@ -21,7 +21,7 @@ export function RemoveToolDialog({
       triggerLabel="Remove"
       triggerAriaLabel={`Remove ${name}`}
       title={`Remove ${name}?`}
-      description="It comes off the board, and any requests waiting for your answer are declined. A loan in progress continues until it is returned."
+      description="It comes off the board, and any requests waiting for an answer are declined. A loan in progress continues until it is returned."
       confirmLabel="Remove"
       pendingLabel="Removing…"
       cancelLabel="Keep it"

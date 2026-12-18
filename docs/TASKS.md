@@ -11,8 +11,8 @@ One task, one branch, one pull request into `main`. Work in order unless "Needs"
 | 05 | Public page and tool board | `feat/05-tool-board` | 02, 04 | Done |
 | 06 | Loans backend | `feat/06-loans-backend` | 04 | Done |
 | 07 | Loans UI | `feat/07-loans-ui` | 05, 06 | Done |
-| 08 | n8n integration | `feat/08-n8n` | 06 | In progress |
-| 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | To do |
+| 08 | n8n integration | `feat/08-n8n` | 06 | Done |
+| 09 | Admin and automation activity | `feat/09-admin` | 07, 08 | In progress |
 | 10 | Final quality and delivery | `chore/10-delivery` | 01–09 | To do |
 | 11 | Public demo (optional) | `chore/11-demo` | 10 | To do |
 
@@ -95,11 +95,11 @@ Use the `n8n-automation` skill.
 
 ## 09 Admin and automation activity
 
-- [ ] Admin page lists all loans and can remove any listing
-- [ ] Admins can set and unset Trusted Lender, and the badge appears on that lender's tools
-- [ ] Failed events and workflow errors are visible, and a failed event can be retried
-- [ ] Each loan shows its recent automation activity
-- [ ] A user who opens an admin URL or calls an admin function is refused
+- [x] Admin page lists all loans and can remove any listing
+- [x] Admins can set and unset Trusted Lender, and the badge appears on that lender's tools
+- [x] Failed events and workflow errors are visible, and a failed event can be retried
+- [x] Each loan shows its recent automation activity
+- [x] A user who opens an admin URL or calls an admin function is refused
 
 ## 10 Final quality and delivery
 

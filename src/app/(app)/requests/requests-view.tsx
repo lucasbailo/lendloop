@@ -2,6 +2,7 @@
 
 import { useMutation, usePaginatedQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { BellIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -12,9 +13,11 @@ import { ListSkeleton } from "@/components/skeletons";
 import { StatusBadge } from "@/components/status-badge";
 import { ToolSilhouette } from "@/components/tool-silhouette";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { describeActivity } from "@/lib/activity";
 import { describeLoanTiming, formatDateRange } from "@/lib/dates";
 import { messageFor } from "@/lib/errors";
 import { useClientDay } from "@/lib/use-client-day";
+import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
 type Loan = FunctionReturnType<typeof api.loans.listAsOwner>["page"][number];
@@ -125,6 +128,7 @@ function LoanRow({
 }) {
   const person = loan.otherPerson.displayName;
   const timing = describeLoanTiming(loan, today);
+  const now = useNow();
   const overdue = loan.status === "overdue";
 
   return (
@@ -145,6 +149,12 @@ function LoanRow({
             {side === "owner" ? `Asked by ${person}` : `Lent by ${person}`}
             {loan.tool.removed ? " · No longer on the board" : ""}
           </p>
+          {loan.activity[0] && now !== null ? (
+            <p className="mt-1 flex items-center gap-1 text-[13px] text-muted-foreground">
+              <BellIcon className="size-3.5 shrink-0" aria-hidden />
+              {describeActivity(loan.activity[0], now)}
+            </p>
+          ) : null}
         </div>
       </div>
 

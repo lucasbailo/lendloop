@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireUser } from "./lib/auth";
+import { activityItem, recentActivity } from "./lib/activity";
 import { category } from "./lib/catalog";
 import { communityToday } from "./lib/community";
 import { recordLoanEvent } from "./lib/events";
@@ -42,10 +43,16 @@ const loanView = v.object({
     v.literal("returned"),
     v.literal("overdue"),
   ),
+  // The latest notifications about this loan, newest first.
+  activity: v.array(activityItem),
 });
 
 async function toLoanView(ctx: QueryCtx, loan: Doc<"loans">, otherPersonId: Id<"users">, today: string) {
-  const [tool, other] = await Promise.all([ctx.db.get("tools", loan.toolId), ctx.db.get("users", otherPersonId)]);
+  const [tool, other, activity] = await Promise.all([
+    ctx.db.get("tools", loan.toolId),
+    ctx.db.get("users", otherPersonId),
+    recentActivity(ctx, loan._id),
+  ]);
   return {
     _id: loan._id,
     tool: {
@@ -61,6 +68,7 @@ async function toLoanView(ctx: QueryCtx, loan: Doc<"loans">, otherPersonId: Id<"
     startDate: loan.startDate,
     endDate: loan.endDate,
     status: isOverdue(loan, today) ? ("overdue" as const) : loan.status,
+    activity,
   };
 }
 

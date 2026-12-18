@@ -1,11 +1,12 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { AuthLoading, Authenticated, Unauthenticated } from "convex/react";
+import { AuthLoading, Authenticated, Unauthenticated, useQuery } from "convex/react";
 import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { api } from "../../convex/_generated/api";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -66,11 +67,14 @@ function CurrentNav() {
 }
 
 function Nav({ current }: { current: string | null }) {
+  const me = useQuery(api.users.me);
+  // Admins also see Admin. The server refuses admin functions to anyone else.
+  const links = me?.role === "admin" ? [...NAV, { href: "/admin", label: "Admin" } as const] : NAV;
   return (
     <>
       {/* Links on wider screens */}
       <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-        {NAV.map(({ href, label }) => (
+        {links.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
@@ -92,7 +96,7 @@ function Nav({ current }: { current: string | null }) {
           <MenuIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
-          {NAV.map(({ href, label }) => (
+          {links.map(({ href, label }) => (
             <DropdownMenuItem
               key={href}
               render={<Link href={href} aria-current={current === href ? "page" : undefined} />}
