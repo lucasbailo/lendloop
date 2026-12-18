@@ -27,3 +27,16 @@ test("seeds neighbors, tools in every category, and every board state, once", as
 test("is not part of the public API", () => {
   expect("seed" in api).toBe(false);
 });
+
+test("forUser gives a signed-in account requests to answer and an overdue loan", async () => {
+  const t = setup();
+  await t.mutation(internal.seed.demo, {});
+  const viewer = await signIn(t, bruno);
+  await t.mutation(internal.seed.forUser, { email: "bruno@example.com" });
+
+  const paging = { day: "2026-01-10", paginationOpts: { numItems: 20, cursor: null } };
+  const incoming = await viewer.as.query(api.loans.listAsOwner, paging);
+  expect(incoming.page.map((loan) => loan.status).sort()).toEqual(["approved", "pending", "pending"]);
+  const mine = await viewer.as.query(api.loans.listAsBorrower, paging);
+  expect(mine.page.map((loan) => loan.status)).toEqual(["overdue"]);
+});

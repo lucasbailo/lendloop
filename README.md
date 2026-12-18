@@ -95,6 +95,12 @@ You need Node.js 22 or later, Docker, and a free Clerk account.
    npx convex run seed:demo
    ```
 
+   To try every request state on your own account (requests to answer, a loan in progress, an overdue tool you borrowed), run this after signing in:
+
+   ```bash
+   npx convex run seed:forUser '{"email": "you@example.com"}'
+   ```
+
 | Service | URL |
 | --- | --- |
 | App | http://localhost:3000 |

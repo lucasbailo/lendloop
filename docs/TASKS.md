@@ -72,11 +72,11 @@ Use the `lendloop-ui` skill.
 
 ## 07 Loans UI
 
-- [ ] The date picker blocks dates that are already taken
-- [ ] "My requests" and "Incoming requests" show status and the next possible action
-- [ ] Declining, cancelling, and returning ask for confirmation
-- [ ] A refusal from the server is explained in plain words
-- [ ] Overdue loans stand out without relying on color alone
+- [x] The date picker blocks dates that are already taken
+- [x] "My requests" and "Incoming requests" show status and the next possible action
+- [x] Declining, cancelling, and returning ask for confirmation
+- [x] A refusal from the server is explained in plain words
+- [x] Overdue loans stand out without relying on color alone
 
 ## 08 n8n integration
 
