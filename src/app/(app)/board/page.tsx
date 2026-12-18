@@ -1,29 +1,21 @@
-"use client";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BoardSkeleton } from "@/components/skeletons";
+import { BoardView } from "./board-view";
 
-import { useQuery } from "convex/react";
-import { api } from "../../../../convex/_generated/api";
-import { EmptyBoard } from "@/components/board";
-import { EmptyState } from "@/components/empty-state";
-import { ToolSilhouette } from "@/components/tool-silhouette";
+export const metadata: Metadata = { title: "The board · LendLoop" };
 
-// Placeholder until task 05 builds the tool board.
 export default function BoardPage() {
-  const me = useQuery(api.users.me);
-
   return (
     <main className="flex flex-1 flex-col">
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
-        <h1 className="text-3xl">{me ? `Hi, ${me.displayName}` : "Hi"}</h1>
-        <p className="mt-1 text-muted-foreground">The tool board is coming next.</p>
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-6 sm:px-6">
+        <h1 className="text-3xl">The board</h1>
+        <p className="mt-1 text-muted-foreground">Every tool your neighbors lend, and whether it is free.</p>
       </div>
-      <EmptyBoard>
-        <EmptyState
-          surface="board"
-          illustration={<ToolSilhouette category="other" variant="outline" />}
-          title="The board is empty"
-          description="Tools your neighbors list will hang here."
-        />
-      </EmptyBoard>
+      {/* The filter reads the URL, so the view waits inside Suspense (cacheComponents). */}
+      <Suspense fallback={<BoardSkeleton />}>
+        <BoardView />
+      </Suspense>
     </main>
   );
 }
