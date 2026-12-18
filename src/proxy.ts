@@ -1,9 +1,22 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-// Makes the Clerk session available to the app. It protects no route by
-// itself: signed-in pages check the session in src/app/(app)/layout.tsx, and
-// Convex checks it again in every function.
-export default clerkMiddleware();
+/**
+ * Pages that need a session. Add new signed-in pages here and under
+ * src/app/(app)/. This only spares visitors a page they cannot use: Convex
+ * checks the session again in every function.
+ */
+const SIGNED_IN_PATHS = ["/board"];
+
+function needsSession(pathname: string) {
+  return SIGNED_IN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+export default clerkMiddleware(async (auth, request) => {
+  if (!needsSession(request.nextUrl.pathname)) return;
+  const { userId, redirectToSignIn } = await auth();
+  // Visitors go to sign-in and come back to this page afterwards.
+  if (!userId) return redirectToSignIn({ returnBackUrl: request.url });
+});
 
 export const config = {
   matcher: [
