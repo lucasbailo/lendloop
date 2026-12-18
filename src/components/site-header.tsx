@@ -44,7 +44,7 @@ export function SiteHeader() {
           </Authenticated>
           <ThemeToggle />
           <AuthLoading>
-            <Skeleton className="size-9 rounded-full" aria-label="Checking your session" />
+            <Skeleton role="status" className="size-9 rounded-full" aria-label="Checking your session" />
           </AuthLoading>
           <Unauthenticated>
             <Link href="/sign-in" className={buttonVariants({ variant: "outline" })}>
