@@ -21,12 +21,14 @@ export const eventType = v.union(
   v.literal("loan.overdue"),
 );
 
-// queued -> claimed -> sent | failed (see docs/ARCHITECTURE.md)
+// queued -> claimed -> sent | failed, or skipped when it is no longer true
+// by the time n8n claims it (see docs/ARCHITECTURE.md)
 export const eventStatus = v.union(
   v.literal("queued"),
   v.literal("claimed"),
   v.literal("sent"),
   v.literal("failed"),
+  v.literal("skipped"),
 );
 
 export default defineSchema({

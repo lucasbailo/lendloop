@@ -2,9 +2,10 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
-import { MAX_ATTEMPTS, RETRY_DELAYS_MS, scheduleAttempt } from "./lib/delivery";
+import { deliveryEnabled, MAX_ATTEMPTS, RETRY_DELAYS_MS, scheduleAttempt } from "./lib/delivery";
 import { buildPayload } from "./lib/payload";
 import { signedHeaders } from "./lib/signature";
+import { CLAIM_TTL_MS } from "./n8n";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -88,5 +89,42 @@ export const timeoutCheck = internalMutation({
   handler: async (ctx, { eventId, attempt }) => {
     await settleAttempt(ctx, eventId, attempt, "no result recorded (timed out)");
     return null;
+  },
+});
+
+const STALE_CLAIM_BATCH = 50;
+
+/**
+ * Puts notifications back in the queue when the n8n run that claimed them
+ * never completed, as when n8n restarts mid-send. Runs every few minutes
+ * (crons.ts). A run that sent the email but crashed before completing can
+ * cause one duplicate: the known limit in docs/ARCHITECTURE.md.
+ */
+export const requeueStaleClaims = internalMutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx) => {
+    if (!deliveryEnabled()) return 0;
+    const cutoff = Date.now() - CLAIM_TTL_MS;
+    const claimed = await ctx.db
+      .query("automationEvents")
+      .withIndex("by_status", (q) => q.eq("status", "claimed"))
+      .take(STALE_CLAIM_BATCH);
+    let requeued = 0;
+    for (const event of claimed) {
+      if (event.claimedAt !== undefined && event.claimedAt > cutoff) continue;
+      const reset = { ...event, status: "queued" as const, attempts: 0, claimId: undefined, claimedAt: undefined };
+      await ctx.db.patch("automationEvents", event._id, {
+        status: "queued",
+        attempts: 0,
+        claimId: undefined,
+        claimedAt: undefined,
+        lastError: "The n8n run that claimed it never completed.",
+      });
+      await scheduleAttempt(ctx, reset);
+      requeued++;
+    }
+    if (requeued) console.log(`requeued ${requeued} stale claims`);
+    return requeued;
   },
 });

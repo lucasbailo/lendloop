@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as crons from "../crons.js";
 import type * as delivery from "../delivery.js";
 import type * as http from "../http.js";
 import type * as lib_activity from "../lib/activity.js";
@@ -39,6 +40,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  crons: typeof crons;
   delivery: typeof delivery;
   http: typeof http;
   "lib/activity": typeof lib_activity;

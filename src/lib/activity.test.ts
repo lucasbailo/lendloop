@@ -37,6 +37,9 @@ describe("describeActivity", () => {
     expect(describeActivity({ type: "loan.approved", status: "queued", at: now }, now)).toBe("Notification on its way");
     expect(describeActivity({ type: "loan.approved", status: "claimed", at: now }, now)).toBe("Notification on its way");
     expect(describeActivity({ type: "loan.approved", status: "failed", at: now }, now)).toMatch(/failed/);
+    expect(describeActivity({ type: "loan.requested", status: "skipped", at: now }, now)).toBe(
+      "Notification skipped: it was no longer true",
+    );
     expect(describeActivity({ type: "loan.approved", status: "queued", at: now, waiting: true }, now)).toBe(
       "Notification waiting. An admin can send it.",
     );
