@@ -31,6 +31,12 @@ Define these as CSS variables and map the shadcn/ui variables to them. Component
 | `tag` | `#ff7a1a` | `#ff8b38` | Overdue, and the one main action on the public page |
 | `on-tag` | `#15201b` | `#15201b` | Text on orange |
 | `danger` | `#b3261e` | `#ff9a92` | Destructive actions and errors |
+| `focus` | `#1d6b56` | `#7cc4a8` | Focus ring on the page |
+| `focus-on-board` | `#ffd23f` | `#ffd23f` | Focus ring on the board |
+
+- **In code:** tokens live in `src/app/globals.css` as `--ll-*` variables, because shadcn/ui already uses `--muted` for a background. Use the Tailwind names: `bg-ground`, `bg-surface`, `text-ink`, `text-muted-foreground`, `border-line`, `bg-board`, `text-on-board`, `bg-tag`, `text-on-tag`, `text-danger`. The `pegboard` utility draws the board.
+- **Theme:** follows the system until the user picks one with `ThemeToggle`. `data-theme="light"` or `"dark"` on any element forces that theme inside it.
+- **Building blocks:** `Board`, `ToolCard`, `ToolSilhouette`, `StatusBadge`, `EmptyState`, and the skeletons in `src/components/`. `/styleguide` shows them all in development.
 
 - **Type:** Barlow Semi Condensed 600 for headings and tool names, Barlow 400 and 500 for the rest, loaded with `next/font`. Body is 16px, the minimum is 13px, and dates use tabular figures.
 - **Radius:** 6px for controls and 10px for panels. Board tiles are square.
